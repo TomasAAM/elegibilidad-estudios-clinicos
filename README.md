@@ -6,10 +6,14 @@ Screen fictional Spanish-language clinical notes locally with deterministic Pyth
 
 ## Setup
 
-Use Python 3.12 and PowerShell from the repository root. The runtime uses only the standard library. Create the environment once on a fresh checkout.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands in PowerShell from the repository root. Tested with uv 0.10.12. The Python pin selects 3.12.10. The runtime uses only the standard library. Keep the Python pin, pyproject.toml and uv.lock together in version control.
+
+Black 26.3.1 is a development dependency. The first sync builds Black from source for compatibility with Windows Application Control. It needs access to the package index for uncached packages and build tools.
 
 ```powershell
-python -m venv --without-pip .venv
+uv sync --locked
+uv run --locked python --version
+uv run --locked black --check src scripts tests
 New-Item -ItemType Directory -Force data/raw, data/processed | Out-Null
 ```
 
@@ -21,19 +25,19 @@ Set the source path in each new shell before running commands.
 
 ```powershell
 $env:PYTHONPATH = "$PWD\src"
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe -m scripts.explore
-.\.venv\Scripts\python.exe -m scripts.evaluate
+uv run --locked python -m unittest discover -s tests -v
+uv run --locked python -m scripts.explore
+uv run --locked python -m scripts.evaluate
 ```
 
 To run either [test suite](wiki/wiki/testing.md) independently, use the same source path and choose one command.
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests/unit -v
-.\.venv\Scripts\python.exe -m unittest discover -s tests/integration -v
+uv run --locked python -m unittest discover -s tests/unit -v
+uv run --locked python -m unittest discover -s tests/integration -v
 ```
 
-Unit tests use synthetic inputs. Integration tests skip when their required local files are missing. Both scripts require the CSV files. The acceptance test also requires the JSON file.
+Unit tests use synthetic inputs. Integration tests skip when their required local files are missing. Exploration and evaluation require the CSV files. The acceptance test also requires the JSON file.
 
 ## Exploration
 The script prints aggregates only. It checks section order, marker coverage,

@@ -5,6 +5,15 @@ description = "Local screening for the fictional EST-01 study"
 requires-python = ">=3.12"
 dependencies = []
 
+[tool.uv]
+# Windows Application Control can block Black's compiled extensions.
+no-binary-package = ["black"]
+
 [tool.black]
 line-length = 88
 target-version = ["py312"]
+
+[dependency-groups]
+dev = [
+    "black==26.3.1",
+]
