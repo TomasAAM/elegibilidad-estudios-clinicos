@@ -8,6 +8,32 @@ from eligibility.privacy import local_report
 from eligibility.rules import assess, baseline
 
 
+def _rate(numerator: int, denominator: int) -> str:
+    if not denominator:
+        return "undefined"
+    return f"{numerator}/{denominator} ({numerator / denominator:.1%})"
+
+
+def _metrics(matrix: Counter[tuple[str, str]]) -> dict[str, str | int]:
+    candidate = Outcome.CANDIDATO.value
+    review = Outcome.REVISAR.value
+    total = matrix.total()
+    correct = sum(matrix[v.value, v.value] for v in Outcome)
+    hits = matrix[candidate, candidate]
+    alerts = sum(matrix[v.value, candidate] for v in Outcome)
+    candidates = sum(matrix[candidate, v.value] for v in Outcome)
+    reviews = sum(matrix[v.value, review] for v in Outcome)
+    return {
+        "accuracy": _rate(correct, total),
+        "candidate precision": _rate(hits, alerts),
+        "candidate recall": _rate(hits, candidates),
+        "review rate": _rate(reviews, total),
+        "false alerts": alerts - hits,
+        "candidates sent to review": matrix[candidate, review],
+        "candidates rejected": matrix[candidate, Outcome.NO_CANDIDATO.value],
+    }
+
+
 def _main() -> None:
     labels = read_rows("etiquetas.csv")
     notes = read_rows("notas_clinicas.csv")
@@ -50,8 +76,10 @@ def _main() -> None:
                     reasons[key, gold[key]] += 1
     print("All notes:", dict(totals))
     for name, matrix in matrices.items():
-        correct = sum(matrix[v.value, v.value] for v in Outcome)
-        print(name, correct, "/", len(labels), dict(matrix))
+        print(name, _metrics(matrix))
+        print("Actual and predicted counts:", dict(matrix))
+    count = len(labels) * len(ALL_CRITERIA)
+    print("Criterion accuracy:", _rate(count - errors.total(), count))
     print("Criterion errors:", dict(errors))
     print("Baseline error factors:", dict(reasons))
 

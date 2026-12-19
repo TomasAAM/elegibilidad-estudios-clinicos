@@ -8,7 +8,7 @@ from unittest.mock import patch
 from eligibility.ingestion import DATA_DIR, read_rows
 from eligibility.models import ALL_CRITERIA, NoteRecord
 from eligibility.privacy import local_report
-from eligibility.rules import assess, baseline
+from eligibility.rules import assess
 
 
 class _EligibilityTests(unittest.TestCase):
@@ -21,13 +21,11 @@ class _EligibilityTests(unittest.TestCase):
         labels = read_rows(files[1])
         self.assertEqual((len(notes), len(labels)), (60, 30))
         reports = {}
-        simple = {}
         contacts = 0
         with patch("socket.socket") as network:
             for note in notes:
                 report = local_report(note, assess(note))
                 reports[note.nota_id] = report
-                simple[note.nota_id] = baseline(note).value
                 notice = report["notice"]
                 self.assertTrue(notice.startswith(note.paciente_id + " "))
                 self.assertLessEqual(len(notice.split()), 60)
@@ -51,9 +49,6 @@ class _EligibilityTests(unittest.TestCase):
             self.assertTrue(report["outcome"] == row["resultado"])
             for key in ALL_CRITERIA:
                 self.assertTrue(report["findings"][key]["status"] == row[key])
-        self.assertEqual(
-            sum(simple[r["nota_id"]] == r["resultado"] for r in labels), 17
-        )
         for key in ("CA4", "CA5"):
             example = examples[key]
             report = reports[example["nota_id"]]

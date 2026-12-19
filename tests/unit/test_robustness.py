@@ -1,6 +1,7 @@
 """Standalone, synthetic wording and report-integrity tests."""
 
 import unittest
+from collections import Counter
 from dataclasses import replace
 from unittest.mock import patch
 
@@ -8,6 +9,7 @@ from eligibility.models import NoteRecord, Outcome, Status
 from eligibility.patterns import EVIDENCE_PATTERNS
 from eligibility.privacy import local_report
 from eligibility.rules import assess, baseline
+from scripts.evaluate import _metrics
 
 _BASE = (
     "Paciente hombre de 58 años. Diabetes mellitus tipo 2 diagnosticada en marzo "
@@ -115,3 +117,10 @@ class _RobustnessTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 note = _case("No usa insulina", phrase)
                 self.assertEqual(assess(note).outcome, expected)
+
+    def test_review_only_metrics(self) -> None:
+        scores = _metrics(Counter({("candidato", "revisar"): 2}))
+        self.assertEqual(scores["candidate recall"], "0/2 (0.0%)")
+        self.assertEqual(scores["candidate precision"], "undefined")
+        self.assertEqual(scores["candidates sent to review"], 2)
+        self.assertEqual(scores["candidates rejected"], 0)

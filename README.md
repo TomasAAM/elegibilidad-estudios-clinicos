@@ -118,6 +118,11 @@ templated fictional dataset used during exploration. Unseen phrasing,
 historical references and negations outside the supported patterns can
 cause errors. No external validation was performed.
 
+The evaluator counts candidate alerts separately from referrals for review.
+On the labeled notes, the assistant sent 6/30 to review and the baseline
+sent 1/30. Neither rejected a labeled candidate or sent one to review.
+The evaluation reports undefined precision if there are no candidate alerts.
+
 ### Three observed baseline errors
 
 The baseline incorrectly flagged eight non-candidates and five review
