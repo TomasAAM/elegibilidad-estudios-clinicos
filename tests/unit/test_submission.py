@@ -1,10 +1,13 @@
-"""Synthetic checks for model invariants."""
+"""Synthetic checks for model invariants and demo output."""
 
+import io
 import unittest
+from contextlib import redirect_stdout
 from dataclasses import replace
 
 from eligibility.models import Finding, NoteRecord, Status, StudyConfig
 from eligibility.rules import assess
+from scripts.demo import _main
 
 
 class _SubmissionTests(unittest.TestCase):
@@ -27,3 +30,17 @@ class _SubmissionTests(unittest.TestCase):
         ):
             note = NoteRecord("", "", "", code, "", text)
             self.assertEqual(assess(note, cfg).findings["embarazo"].status, expected)
+
+    def test_synthetic_demo(self) -> None:
+        output = io.StringIO()
+        with redirect_stdout(output):
+            _main()
+        text = output.getvalue()
+        self.assertEqual(text.count("PAC-"), 3)
+        for phrase in (
+            "Potential EST-01 candidate",
+            "criteria not met",
+            "Verify renal function",
+            "Usa insulina NPH",
+        ):
+            self.assertIn(phrase, text)

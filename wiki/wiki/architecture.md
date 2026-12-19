@@ -6,3 +6,5 @@
 4. [Evaluation](../../scripts/evaluate.py) checks join uniqueness and label coverage, builds reports in memory and prints aggregate results. [Exploration](../../scripts/explore.py) separately measures note structure and label consistency.
 
 Run [tests](../../tests/) with and without the supplied inputs to distinguish fixture-independent checks from package acceptance.
+
+The [synthetic demo](../../scripts/demo.py) uses the same reporting path for three fixed examples without reading study files. Results retain a read-only copy of findings.

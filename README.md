@@ -17,7 +17,18 @@ uv run --locked black --check src scripts tests
 New-Item -ItemType Directory -Force data/raw, data/processed | Out-Null
 ```
 
-Place local copies of `notas_clinicas.csv`, `etiquetas.csv` and `ejemplos_aceptacion.json` in `data/raw/`. Keep the originals unchanged. To read from another folder, set `$env:EST01_DATA_DIR` to its absolute path. No script writes patient reports to disk.
+The synthetic demo and unit tests work immediately. For the full evaluation, place local copies of `notas_clinicas.csv`, `etiquetas.csv` and `ejemplos_aceptacion.json` in `data/raw/`. Keep the originals unchanged. To read from another folder, set `$env:EST01_DATA_DIR` to its absolute path. No script writes patient reports to disk.
+
+## Synthetic demo
+
+Run this first from the repository root after setup. It needs no local study
+files. The three fictional cases show a potential candidate, an exclusion and
+a review, with English notices and verbatim Spanish evidence.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+uv run --locked python -X utf8 -m scripts.demo
+```
 
 ## Run
 
