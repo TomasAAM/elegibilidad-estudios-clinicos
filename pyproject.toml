@@ -1,0 +1,10 @@
+[project]
+name = "elegibilidad-estudios-clinicos"
+version = "0.1.0"
+description = "Local screening for the fictional EST-01 study"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.black]
+line-length = 88
+target-version = ["py312"]
