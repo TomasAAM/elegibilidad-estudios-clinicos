@@ -14,7 +14,7 @@ from eligibility.models import (
     PatientResult,
     Status,
 )
-from eligibility.patterns import EVIDENCE_PATTERNS
+from eligibility.rules import assess
 from eligibility.privacy import local_report
 
 
@@ -24,7 +24,6 @@ class _PrivacyTests(unittest.TestCase):
         if not path.exists():
             self.skipTest("Local package unavailable")
         total = contacts = 0
-        coverage = dict.fromkeys(ALL_CRITERIA, 0)
         for row in read_rows(path.name):
             note = NoteRecord(**row)
             total += 1
@@ -46,17 +45,14 @@ class _PrivacyTests(unittest.TestCase):
             self.assertTrue(note.texto not in output)
             items = report["findings"].values()
             self.assertTrue(all(v["quote"] is None for v in items))
-            for key, pattern in EVIDENCE_PATTERNS.items():
-                match = re.search(pattern, note.texto, re.IGNORECASE)
-                if match:
-                    coverage[key] += 1
-                    finding = Finding(Status.CUMPLE, match[0])
-                    trial = replace(result, findings={**findings, key: finding})
-                    checked = local_report(note, trial)
-                    quote = checked["findings"][key]["quote"]
-                    self.assertTrue(quote in note.texto)
+            checked = local_report(note, assess(note))
+            rendered = json.dumps(checked, ensure_ascii=False)
+            for contact in re.findall(
+                r"[^\s@]+@[^\s@]+|\+56[0-9 ]+|\b[0-9]{1,2}\.\d{3}\.\d{3}-[\dkK]",
+                note.texto,
+            ):
+                self.assertTrue(contact.rstrip(".") not in rendered)
             findings["edad"] = Finding(Status.CUMPLE, note.texto)
             with self.assertRaises(ValueError):
                 local_report(note, replace(result, findings=findings))
         self.assertEqual((total, contacts), (60, 10))
-        self.assertEqual(list(coverage.values()), [60, 60, 58, 15, 58, 58, 58])

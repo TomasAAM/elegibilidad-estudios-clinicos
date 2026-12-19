@@ -10,12 +10,40 @@ from .models import (
     PatientResult,
     Status,
 )
-from .patterns import EVIDENCE_PATTERNS
+from .rules import _decide, _disqualifies
 
-_NOTICE = {
-    Outcome.CANDIDATO: "Potential EST-01 candidate. Confirm eligibility.",
-    Outcome.NO_CANDIDATO: "Does not meet EST-01 criteria.",
-    Outcome.REVISAR: "Review required. Confirm missing or ambiguous EST-01 evidence.",
+# This closed vocabulary is independent of extraction and never accepts free text.
+_MONTH = (
+    r"(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|"
+    r"septiembre|octubre|noviembre|diciembre)"
+)
+_ALLOWED = {
+    "edad": r"paciente (?:hombre |mujer )?de [0-9]{1,3} años",
+    "diagnostico": (
+        rf"diabetes mellitus tipo [12](?: diagnosticada en {_MONTH} de [0-9]{{4}})?"
+    ),
+    "hba1c": (
+        r"(?:hemoglobina glicosilada|hba1c) [0-9]{1,2}(?:[.,][0-9]{1,2})?(?: ?%)?"
+    ),
+    "embarazo": r"test de embarazo negativo|embarazo de [0-9]{1,2} semanas",
+    "renal": r"vfg estimada [0-9]{1,3} ml/min",
+    "insulina": (
+        r"(?:(?:no )?(?:usa|recibe|utiliza)|sin) insulina(?: (?:glargina|nph|rápida))?"
+        r"|insulina (?:glargina|nph|rápida)"
+    ),
+    "otro_estudio": (
+        r"no participa en otros estudios clínicos|participa actualmente en el estudio|"
+        rf"participó en un estudio que terminó en {_MONTH} de [0-9]{{4}}"
+    ),
+}
+_NAMES = {
+    "edad": "age",
+    "diagnostico": "diabetes type and duration",
+    "hba1c": "HbA1c",
+    "embarazo": "pregnancy status",
+    "renal": "renal function",
+    "insulina": "current insulin use",
+    "otro_estudio": "recent study participation",
 }
 _BLOCKED = "Local output blocked by privacy checks."
 
@@ -27,13 +55,25 @@ def _evidence(note: NoteRecord, key: str, finding: Finding) -> dict[str, str | N
     if quote is not None:
         if (
             type(quote) is not str
-            or not re.fullmatch(EVIDENCE_PATTERNS[key], quote, re.IGNORECASE)
+            or not re.fullmatch(_ALLOWED[key], quote, re.IGNORECASE)
             or quote not in note.texto
         ):
             raise ValueError(_BLOCKED)
     elif finding.status not in (Status.SIN_INFO, Status.NO_APLICA):
         raise ValueError(_BLOCKED)
     return {"status": finding.status.value, "quote": quote}
+
+
+def _notice(outcome: Outcome, fields: dict[str, Finding]) -> str:
+    if outcome == Outcome.CANDIDATO:
+        return "Potential EST-01 candidate. Confirm eligibility."
+    if outcome == Outcome.REVISAR:
+        missing = [
+            _NAMES[k] for k in ALL_CRITERIA if fields[k].status == Status.SIN_INFO
+        ]
+        return "EST-01 review required. Verify " + ", ".join(missing) + "."
+    reasons = [_NAMES[k] for k in ALL_CRITERIA if _disqualifies(k, fields[k])]
+    return "EST-01 criteria not met. Check " + ", ".join(reasons) + "."
 
 
 def local_report(note: NoteRecord, result: PatientResult) -> dict[str, object]:
@@ -65,9 +105,18 @@ def local_report(note: NoteRecord, result: PatientResult) -> dict[str, object]:
         or set(result.findings) != set(ALL_CRITERIA)
     ):
         raise ValueError(_BLOCKED)
-    evidence = {key: _evidence(note, key, result.findings[key]) for key in ALL_CRITERIA}
+    fields = dict(result.findings)
+    if (
+        any(
+            type(f) is not Finding or (f.status == Status.NO_APLICA and k != "embarazo")
+            for k, f in fields.items()
+        )
+        or _decide(fields) != result.outcome
+    ):
+        raise ValueError(_BLOCKED)
+    evidence = {key: _evidence(note, key, fields[key]) for key in ALL_CRITERIA}
     return {
-        "notice": f"{note.paciente_id} — {_NOTICE[result.outcome]}",
+        "notice": f"{note.paciente_id} — {_notice(result.outcome, fields)}",
         "outcome": result.outcome.value,
         "findings": evidence,
     }

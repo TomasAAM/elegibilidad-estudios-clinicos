@@ -58,10 +58,11 @@ No patient has repeat observations. All 30 labels contributed to exploration.
 
 Use `eligibility.privacy.local_report` for local physician output. Never serialize
 raw records, log note text, or forward reports to a model. Reports contain
-sensitive clinical information and a patient code. Only fixed notices and
-verbatim excerpts matching criterion-specific patterns are permitted.
-Unsupported evidence blocks the report. The checks validate output shape,
-not clinical interpretation. The tests use simulated assessments.
+sensitive clinical information and a patient code. Notices use fixed language and criterion names to identify missing information
+or reasons for exclusion. A separate allowlist restricts verbatim excerpts.
+Unsupported evidence and outcomes inconsistent with the supplied findings
+block the report. Validation cannot establish whether the underlying
+interpretation is correct.
 
 There is no LLM integration or consent mechanism. Keep processing local.
 Any future external processing requires a separate design with verified

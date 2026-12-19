@@ -5,6 +5,7 @@ from collections.abc import Callable
 from datetime import date
 
 from .models import (
+    ALL_CRITERIA,
     EXCLUSION_CRITERIA,
     INCLUSION_CRITERIA,
     Finding,
@@ -117,10 +118,14 @@ def _trial(note: NoteRecord, cfg: StudyConfig) -> Finding:
     return _finding(quote, months < cfg.other_study_months)
 
 
+def _disqualifies(key: str, finding: Finding) -> bool:
+    return (key in INCLUSION_CRITERIA and finding.status == Status.NO_CUMPLE) or (
+        key in EXCLUSION_CRITERIA and finding.status == Status.CUMPLE
+    )
+
+
 def _decide(fields: dict[str, Finding]) -> Outcome:
-    if any(fields[k].status == Status.NO_CUMPLE for k in INCLUSION_CRITERIA):
-        return Outcome.NO_CANDIDATO
-    if any(fields[k].status == Status.CUMPLE for k in EXCLUSION_CRITERIA):
+    if any(_disqualifies(k, fields[k]) for k in ALL_CRITERIA):
         return Outcome.NO_CANDIDATO
     if any(f.status == Status.SIN_INFO for f in fields.values()):
         return Outcome.REVISAR
