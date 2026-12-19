@@ -88,3 +88,30 @@ class _RobustnessTests(unittest.TestCase):
                 ValueError, "^Local output blocked by privacy checks[.]$"
             ):
                 local_report(note, result)
+
+    def test_unresolved_insulin_prevents_clearance(self) -> None:
+        for phrase in (
+            "No usa insulina. Actualmente se administra insulina lispro",
+            "No usa insulina. Actualmente recibe tratamiento con insulina lispro",
+            "Insulina lispro en tratamiento. Sin insulina",
+            "Sin insulina, tratamiento con INSULINA lispro",
+        ):
+            with self.subTest(phrase=phrase):
+                note = _case("No usa insulina", phrase)
+                result = assess(note)
+                self.assertEqual(result.outcome, Outcome.REVISAR)
+                report = local_report(note, result)
+                field = report["findings"]["insulina"]
+                self.assertEqual(field["status"], Status.SIN_INFO.value)
+                self.assertIsNone(field["quote"])
+                self.assertIn("current insulin use", report["notice"])
+
+    def test_unresolved_insulin_respects_context(self) -> None:
+        for phrase, expected in (
+            ("Su madre recibe insulina lispro. Sin insulina", Outcome.CANDIDATO),
+            ("Suspendió insulina lispro. No usa insulina", Outcome.CANDIDATO),
+            ("Usa insulina NPH. Además insulina lispro", Outcome.NO_CANDIDATO),
+        ):
+            with self.subTest(phrase=phrase):
+                note = _case("No usa insulina", phrase)
+                self.assertEqual(assess(note).outcome, expected)

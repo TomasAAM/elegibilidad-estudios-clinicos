@@ -97,6 +97,10 @@ Equivalent numeric values and repeated insulin statements with the same
 meaning are combined. Conflicting recognized values trigger review unless
 another finding settles the outcome.
 
+An unexplained insulin mention alongside a denial triggers review unless
+another finding already disqualifies the case. A medication name without
+an explicit insulin term may still be missed.
+
 ### Results on the 30 supplied labels
 
 Accuracy is the fraction of exact three-class matches. Candidate precision

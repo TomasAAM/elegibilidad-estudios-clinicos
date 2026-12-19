@@ -19,3 +19,5 @@ These rules describe the [fictional implementation](../../src/eligibility/rules.
 The extractor supports age without a sex term and written-out HbA1c without a percent sign. Equivalent numeric matches count once. Recognized family and discontinued medication references do not establish active insulin use. Conflicting current insulin evidence, questions and denial of current participation in just one study leave the affected status unresolved. Clause cues cannot resolve arbitrary narrative context.
 
 Both biological sex codes are configured in StudyConfig using the supplied Norma Técnica N°231 reference. When age does not exempt the case, an unknown code leaves applicability unresolved.
+
+An unmatched insulin term invalidates an otherwise negative finding. Recognized family and past references are ignored, and explicit active use remains an exclusion. Unresolved wording is never exported. Drug names without an insulin term may still go undetected.

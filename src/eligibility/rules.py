@@ -36,10 +36,18 @@ _UNCERTAIN = re.compile(
 )
 
 
+def _active_insulin(quote: str) -> bool:
+    return not quote.casefold().startswith(("sin ", "no "))
+
+
 def _matches(note: NoteRecord, key: str) -> list[str]:
     """Keep contextual cues local. Return only the matched clinical spans."""
     matches = []
     pattern = r"\b(?:" + EVIDENCE_PATTERNS[key] + r")(?!\w)"
+    unresolved = False
+    if key == "insulina":
+        # Consume recognized spans first so their insulin token is counted only once.
+        pattern += r"|(?P<unresolved>\binsulinas?\b)"
     for clause in re.split(
         r"[;\n!]|\.(?![0-9])|\bpero\b|,\s*(?=ahora\b|actualmente\b)",
         note.texto,
@@ -61,7 +69,12 @@ def _matches(note: NoteRecord, key: str) -> list[str]:
                     continue
                 if re.search(r"\b(?:sin|suspende|suspender|suspensión de)\s+$", before):
                     return []
+            if match.lastgroup == "unresolved":
+                unresolved = True
+                continue
             matches.append(match[0])
+    if unresolved and not any(_active_insulin(q) for q in matches):
+        return []
     return matches
 
 
@@ -139,7 +152,7 @@ def _pregnancy(note: NoteRecord, age: Finding, cfg: StudyConfig) -> Finding:
 def _insulin(note: NoteRecord) -> Finding:
     evidence = {}
     for quote in _matches(note, "insulina"):
-        active = not quote.casefold().startswith(("sin ", "no "))
+        active = _active_insulin(quote)
         evidence[active] = quote
     if len(evidence) != 1:
         return _UNKNOWN
