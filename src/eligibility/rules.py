@@ -11,7 +11,6 @@ from .models import (
     NoteRecord,
     Outcome,
     PatientResult,
-    Source,
     Status,
     StudyConfig,
 )
@@ -21,7 +20,7 @@ _MONTHS = (
     "enero febrero marzo abril mayo junio julio agosto septiembre octubre "
     "noviembre diciembre"
 ).split()
-_UNKNOWN = Finding(Status.SIN_INFO, None, Source.RULE)
+_UNKNOWN = Finding(Status.SIN_INFO, None)
 
 
 def _match(note: NoteRecord, key: str) -> str | None:
@@ -37,7 +36,7 @@ def _finding(quote: str, present: bool | None, value: float | None = None) -> Fi
     status = Status.SIN_INFO
     if present is not None:
         status = Status.CUMPLE if present else Status.NO_CUMPLE
-    return Finding(status, quote, Source.RULE, value=value)
+    return Finding(status, quote, value=value)
 
 
 def _numeric(note: NoteRecord, key: str, check: Callable[[float], bool]) -> Finding:
@@ -88,8 +87,8 @@ def _pregnancy(note: NoteRecord, age: Finding, cfg: StudyConfig) -> Finding:
     if note.sexo_biologico_codigo == cfg.male_sex_code or (
         age.value is not None and age.value > cfg.pregnancy_max_age
     ):
-        return Finding(Status.NO_APLICA, None, Source.RULE)
-    if age.value is None or note.sexo_biologico_codigo != "2":
+        return Finding(Status.NO_APLICA, None)
+    if age.value is None or note.sexo_biologico_codigo != cfg.female_sex_code:
         return _UNKNOWN
     quote = _match(note, "embarazo")
     if not quote:

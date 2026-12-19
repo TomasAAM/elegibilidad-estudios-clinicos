@@ -80,6 +80,11 @@ note = NoteRecord(**row)
 report = local_report(note, assess(note))
 ```
 
+The supplied Norma Técnica N°231 reference defines biological sex codes
+1 (male) and 2 (female). Both are configured in `StudyConfig`. The fictional
+protocol exempts code 1 or age over 50 from pregnancy assessment. Otherwise,
+unrecognized codes leave pregnancy applicability unresolved.
+
 The simple baseline screens on age, explicit diabetes type and HbA1c.
 It rejects a known failed inclusion and sends missing required values to
 review. The assistant also evaluates diagnosis duration, pregnancy when

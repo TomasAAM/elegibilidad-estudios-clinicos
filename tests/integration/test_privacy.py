@@ -12,7 +12,6 @@ from eligibility.models import (
     NoteRecord,
     Outcome,
     PatientResult,
-    Source,
     Status,
 )
 from eligibility.patterns import EVIDENCE_PATTERNS
@@ -31,7 +30,7 @@ class _PrivacyTests(unittest.TestCase):
             total += 1
             contacts += "contacto" in note.texto.lower()
             findings = {
-                key: Finding(Status.SIN_INFO, None, Source.RULE, detail=note.texto)
+                key: Finding(Status.SIN_INFO, None, detail=note.texto)
                 for key in ALL_CRITERIA
             }
             result = PatientResult(
@@ -51,13 +50,13 @@ class _PrivacyTests(unittest.TestCase):
                 match = re.search(pattern, note.texto, re.IGNORECASE)
                 if match:
                     coverage[key] += 1
-                    finding = Finding(Status.CUMPLE, match[0], Source.RULE)
+                    finding = Finding(Status.CUMPLE, match[0])
                     trial = replace(result, findings={**findings, key: finding})
                     checked = local_report(note, trial)
                     quote = checked["findings"][key]["quote"]
                     self.assertTrue(quote in note.texto)
-            findings["edad"] = Finding(Status.CUMPLE, note.texto, Source.RULE)
+            findings["edad"] = Finding(Status.CUMPLE, note.texto)
             with self.assertRaises(ValueError):
-                local_report(note, result)
+                local_report(note, replace(result, findings=findings))
         self.assertEqual((total, contacts), (60, 10))
         self.assertEqual(list(coverage.values()), [60, 60, 58, 15, 58, 58, 58])

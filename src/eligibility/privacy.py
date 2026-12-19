@@ -8,7 +8,6 @@ from .models import (
     NoteRecord,
     Outcome,
     PatientResult,
-    Source,
     Status,
 )
 from .patterns import EVIDENCE_PATTERNS
@@ -22,7 +21,7 @@ _BLOCKED = "Local output blocked by privacy checks."
 
 
 def _evidence(note: NoteRecord, key: str, finding: Finding) -> dict[str, str | None]:
-    if type(finding.status) is not Status or finding.source is not Source.RULE:
+    if type(finding.status) is not Status:
         raise ValueError(_BLOCKED)
     quote = finding.quote
     if quote is not None:
@@ -63,7 +62,6 @@ def local_report(note: NoteRecord, result: PatientResult) -> dict[str, object]:
         or (note.nota_id, note.paciente_id, note.medico_id)
         != (result.nota_id, result.paciente_id, result.medico_id)
         or type(result.outcome) is not Outcome
-        or result.llm_calls != 0
         or set(result.findings) != set(ALL_CRITERIA)
     ):
         raise ValueError(_BLOCKED)

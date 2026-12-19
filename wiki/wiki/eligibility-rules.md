@@ -15,3 +15,5 @@ The [configuration](../../src/eligibility/models.py) fixes the reference date at
 A failed inclusion or present exclusion yields `no_candidato`. Otherwise unresolved evidence yields `revisar`. Remaining records yield `candidato`. A month-only date in the exact cutoff month cannot establish which side of the boundary applies. Distinct conflicting matches also leave a criterion unresolved.
 
 These rules describe the [fictional implementation](../../src/eligibility/rules.py).
+
+Both biological sex codes are configured in StudyConfig using the supplied Norma Técnica N°231 reference. When age does not exempt the case, an unknown code leaves applicability unresolved.

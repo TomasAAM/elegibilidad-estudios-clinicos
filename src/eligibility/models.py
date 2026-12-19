@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from enum import Enum
+from types import MappingProxyType
 
 
 class Status(str, Enum):
@@ -37,18 +39,6 @@ class Outcome(str, Enum):
     REVISAR = "revisar"
 
 
-class Source(str, Enum):
-    """Who decided a criterion: deterministic code or the LLM fallback.
-
-    Examples
-    --------
-    >>> value = Source.RULE.value
-    """
-
-    RULE = "regla"
-    LLM = "llm"
-
-
 INCLUSION_CRITERIA: tuple[str, ...] = ("edad", "diagnostico", "hba1c")
 EXCLUSION_CRITERIA: tuple[str, ...] = ("embarazo", "renal", "insulina", "otro_estudio")
 ALL_CRITERIA: tuple[str, ...] = INCLUSION_CRITERIA + EXCLUSION_CRITERIA
@@ -77,7 +67,9 @@ class StudyConfig:
     pregnancy_max_age : int
         Upper age for assessing pregnancy.
     male_sex_code : str
-        Local code exempting the record from the pregnancy criterion.
+        Male code from the supplied N°231 reference.
+    female_sex_code : str
+        Female code from the supplied N°231 reference.
 
     Examples
     --------
@@ -95,6 +87,7 @@ class StudyConfig:
     other_study_months: int = 6
     pregnancy_max_age: int = 50
     male_sex_code: str = "1"
+    female_sex_code: str = "2"
 
 
 @dataclass(frozen=True, repr=False)
@@ -132,10 +125,6 @@ class Finding:
     quote : str | None
         Word-for-word excerpt of the note supporting the status, or None
         when there is no evidence (``sin_info``).
-    source : Source
-        Whether code or the LLM produced the status.
-    needs_llm : bool
-        True when the code found relevant wording it could not interpret.
     detail : str
         Short machine-readable explanation (value parsed, reason, ...).
     value : float | None
@@ -148,8 +137,6 @@ class Finding:
 
     status: Status
     quote: str | None = None
-    source: Source = Source.RULE
-    needs_llm: bool = False
     detail: str = ""
     value: float | None = None
 
@@ -164,12 +151,10 @@ class PatientResult:
         Local identifiers for verifying record alignment.
     outcome : Outcome
         Decision after applying inclusion and exclusion precedence.
-    findings : dict of str to Finding
+    findings : read-only mapping of str to Finding
         Evidence indexed by protocol criterion.
     notice : str
         Internal text excluded from the verified report.
-    llm_calls : int
-        Must be zero for local reporting.
 
     Examples
     --------
@@ -180,6 +165,8 @@ class PatientResult:
     paciente_id: str
     medico_id: str
     outcome: Outcome
-    findings: dict[str, Finding] = field(default_factory=dict)
+    findings: Mapping[str, Finding] = field(default_factory=dict)
     notice: str = ""
-    llm_calls: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "findings", MappingProxyType(dict(self.findings)))

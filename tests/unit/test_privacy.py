@@ -11,7 +11,6 @@ from eligibility.models import (
     NoteRecord,
     Outcome,
     PatientResult,
-    Source,
     Status,
 )
 from eligibility.privacy import local_report
@@ -26,10 +25,9 @@ class _PrivacyTests(unittest.TestCase):
             "internal", "PAC-001", "7", "1", "doctor", _QUOTE + ". " + _PRIVATE
         )
         findings = {
-            key: Finding(Status.SIN_INFO, None, Source.RULE, detail=_PRIVATE)
-            for key in ALL_CRITERIA
+            key: Finding(Status.SIN_INFO, None, detail=_PRIVATE) for key in ALL_CRITERIA
         }
-        findings["hba1c"] = Finding(Status.CUMPLE, _QUOTE, Source.RULE, value=_PRIVATE)
+        findings["hba1c"] = Finding(Status.CUMPLE, _QUOTE, value=_PRIVATE)
         self.result = PatientResult(
             "internal", "PAC-001", "doctor", Outcome.REVISAR, findings, notice=_PRIVATE
         )
@@ -63,16 +61,8 @@ class _PrivacyTests(unittest.TestCase):
 
     def test_untrusted_metadata(self) -> None:
         for result in (
-            replace(self.result, llm_calls=1),
             replace(self.result, nota_id="other"),
             replace(self.result, findings={}),
-            replace(
-                self.result,
-                findings={
-                    **self.result.findings,
-                    "edad": Finding(Status.SIN_INFO, None, Source.LLM),
-                },
-            ),
         ):
             with self.assertRaises(ValueError):
                 local_report(self.note, result)
