@@ -1,1 +1,118 @@
-# elegibilidad-estudios-clinicos
+# EST-01 eligibility screening
+
+Screen fictional Spanish-language clinical notes locally with deterministic Python rules. Results support review and have no external clinical validation.
+
+[Project wiki](wiki/index.md) · [Architecture](wiki/wiki/architecture.md) · [Privacy](wiki/wiki/privacy.md)
+
+## Setup
+
+Use Python 3.12 and PowerShell from the repository root. The runtime uses only the standard library. Create the environment once on a fresh checkout.
+
+```powershell
+python -m venv --without-pip .venv
+New-Item -ItemType Directory -Force data/raw, data/processed | Out-Null
+```
+
+Place local copies of `notas_clinicas.csv`, `etiquetas.csv` and `ejemplos_aceptacion.json` in `data/raw/`. Keep the originals unchanged. To read from another folder, set `$env:EST01_DATA_DIR` to its absolute path. No script writes patient reports to disk.
+
+## Run
+
+Set the source path in each new shell before running commands.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m scripts.explore
+.\.venv\Scripts\python.exe -m scripts.evaluate
+```
+
+To run either [test suite](wiki/wiki/testing.md) independently, use the same source path and choose one command.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests/unit -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests/integration -v
+```
+
+Unit tests use synthetic inputs. Integration tests skip when their required local files are missing. Both scripts require the CSV files. The acceptance test also requires the JSON file.
+
+## Exploration
+The script prints aggregates only. It checks section order, marker coverage,
+and consistency of supplied outcomes with supplied criterion labels.
+Marker coverage does not measure classification accuracy.
+
+Across 60 distinct patients and six doctors, 56 notes contain all four
+headings and all preserve their relative order. Mean Jaccard similarity for
+sets of normalized three-word sequences occurring in at least three notes
+was 54.60% within doctors and 55.31% across doctors. For nine optional
+phrases selected from this sample, the means were 22.05% and 22.96%.
+One-sided tests shuffled doctor assignments 9,999 times with fixed group
+sizes (seed 42). Neither comparison suggests greater similarity within
+doctors. These exploratory results apply only to this synthetic sample.
+No patient has repeat observations. All 30 labels contributed to exploration.
+
+## Local privacy boundary
+
+Use `eligibility.privacy.local_report` for local physician output. Never serialize
+raw records, log note text, or forward reports to a model. Reports contain
+sensitive clinical information and a patient code. Only fixed notices and
+verbatim excerpts matching criterion-specific patterns are permitted.
+Unsupported evidence blocks the report. The checks validate output shape,
+not clinical interpretation. The tests use simulated assessments.
+
+There is no LLM integration or consent mechanism. Keep processing local.
+Any future external processing requires a separate design with verified
+patient permission before disclosure. Redaction alone does not grant permission.
+
+## Local eligibility screening
+
+The evaluator prints aggregate counts only. A local application can build a sensitive report in memory from a validated row.
+
+```python
+from eligibility.models import NoteRecord
+from eligibility.privacy import local_report
+from eligibility.rules import assess
+
+note = NoteRecord(**row)
+report = local_report(note, assess(note))
+```
+
+The simple baseline screens on age, explicit diabetes type and HbA1c.
+It rejects a known failed inclusion and sends missing required values to
+review. The assistant also evaluates diagnosis duration, pregnancy when
+applicable, renal function, insulin and participation in another study.
+A known disqualifier takes precedence over incomplete information.
+The reference date is December 16, 2026. When a month-only date falls in
+the exact cutoff month, the day is unknown and that criterion stays unresolved.
+Conflicting distinct matches for one criterion also require review unless
+another finding settles the outcome.
+
+### Results on the 30 supplied labels
+
+Accuracy is the fraction of exact three-class matches. Candidate precision
+is the share of candidate alerts labeled as candidates.
+
+| Method | Accuracy | Candidate precision | Candidate recall |
+| --- | ---: | ---: | ---: |
+| Simple baseline | 17/30 (56.7%) | 10/23 (43.5%) | 10/10 |
+| Seven rules | 30/30 (100%) | 10/10 (100%) | 10/10 |
+
+All 210 individual criterion statuses matched. Across all 60 notes the
+assistant predicted 20 candidates, 28 non-candidates and 12 reviews.
+Only 30 have ground truth. These are development results on a highly
+templated fictional dataset used during exploration. Unseen phrasing,
+historical references and negations outside the supported patterns can
+cause errors. No external validation was performed.
+
+### Three observed baseline errors
+
+The baseline incorrectly flagged eight non-candidates and five review
+cases as candidates. The assistant made no observed errors on these labels.
+Three examples of the baseline's failure modes follow.
+
+1. Two cases passed the initial screen despite current insulin use.
+   The assistant identified an active insulin medication as an exclusion.
+2. Two cases met the type requirement but had insufficient diagnosis
+   duration. The assistant compared the diagnosis month with the one-year
+   threshold instead of relying on type alone.
+3. One case lacked renal evidence. The baseline issued a candidate alert.
+   The assistant retained the unknown renal status and requested review.
