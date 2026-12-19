@@ -93,7 +93,8 @@ applicable, renal function, insulin and participation in another study.
 A known disqualifier takes precedence over incomplete information.
 The reference date is December 16, 2026. When a month-only date falls in
 the exact cutoff month, the day is unknown and that criterion stays unresolved.
-Conflicting distinct matches for one criterion also require review unless
+Equivalent numeric values and repeated insulin statements with the same
+meaning are combined. Conflicting recognized values trigger review unless
 another finding settles the outcome.
 
 ### Results on the 30 supplied labels

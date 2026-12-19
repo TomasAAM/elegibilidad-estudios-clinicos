@@ -24,13 +24,50 @@ _MONTHS = (
 _UNKNOWN = Finding(Status.SIN_INFO, None)
 
 
+_FAMILY = re.compile(
+    r"\b(?:madre|padre|herman[oa]|hij[oa]|familiar(?:es)?|abuela|abuelo)\b"
+)
+_HISTORY = re.compile(
+    r"\b(?:antes|previamente|anteriormente|suspendió|suspendida|suspendido|"
+    r"dejó de|usaba|usó|previo|previa|historia de|en el pasado)\b"
+)
+_UNCERTAIN = re.compile(
+    r"\b(?:posible|niega|descarta|considerar|iniciar|podría|duda|sin evidencia de)\b"
+)
+
+
+def _matches(note: NoteRecord, key: str) -> list[str]:
+    """Keep contextual cues local. Return only the matched clinical spans."""
+    matches = []
+    pattern = r"\b(?:" + EVIDENCE_PATTERNS[key] + r")(?!\w)"
+    for clause in re.split(
+        r"[;\n!]|\.(?![0-9])|\bpero\b|,\s*(?=ahora\b|actualmente\b)",
+        note.texto,
+        flags=re.I,
+    ):
+        for match in re.finditer(pattern, clause, re.I):
+            before = clause[: match.start()].casefold()
+            after = clause[match.end() :].casefold()
+            if "?" in clause or "¿" in clause:
+                return []
+            if _FAMILY.search(before):
+                continue
+            if _UNCERTAIN.search(before) or re.search(
+                r"\bno(?:\s+\w+){0,3}\s+$", before
+            ):
+                return []
+            if key in ("insulina", "otro_estudio"):
+                if _HISTORY.search(before) or _HISTORY.match(after.strip(" ,(")):
+                    continue
+                if re.search(r"\b(?:sin|suspende|suspender|suspensión de)\s+$", before):
+                    return []
+            matches.append(match[0])
+    return matches
+
+
 def _match(note: NoteRecord, key: str) -> str | None:
-    matches = set(
-        re.findall(
-            r"\b(?:" + EVIDENCE_PATTERNS[key] + r")(?!\w)", note.texto, re.IGNORECASE
-        )
-    )
-    return matches.pop() if len(matches) == 1 else None
+    matches = {q.casefold(): q for q in _matches(note, key)}
+    return next(iter(matches.values())) if len(matches) == 1 else None
 
 
 def _finding(quote: str, present: bool | None, value: float | None = None) -> Finding:
@@ -41,11 +78,13 @@ def _finding(quote: str, present: bool | None, value: float | None = None) -> Fi
 
 
 def _numeric(note: NoteRecord, key: str, check: Callable[[float], bool]) -> Finding:
-    quote = _match(note, key)
-    if not quote:
+    values = {}
+    for quote in _matches(note, key):
+        number = re.findall(r"[0-9]+(?:[.,][0-9]+)?", quote)[-1]
+        values[float(number.replace(",", "."))] = quote
+    if len(values) != 1:
         return _UNKNOWN
-    number = re.findall(r"[0-9]+(?:[.,][0-9]+)?", quote)[-1]
-    value = float(number.replace(",", "."))
+    value, quote = values.popitem()
     return _finding(quote, check(value), value)
 
 
@@ -98,15 +137,21 @@ def _pregnancy(note: NoteRecord, age: Finding, cfg: StudyConfig) -> Finding:
 
 
 def _insulin(note: NoteRecord) -> Finding:
-    quote = _match(note, "insulina")
-    if not quote:
+    evidence = {}
+    for quote in _matches(note, "insulina"):
+        active = not quote.casefold().startswith(("sin ", "no "))
+        evidence[active] = quote
+    if len(evidence) != 1:
         return _UNKNOWN
-    return _finding(quote, quote.casefold().startswith("insulina"))
+    active, quote = evidence.popitem()
+    return _finding(quote, active)
 
 
 def _trial(note: NoteRecord, cfg: StudyConfig) -> Finding:
     quote = _match(note, "otro_estudio")
     if not quote:
+        return _UNKNOWN
+    if quote.casefold().startswith("no participa actualmente"):
         return _UNKNOWN
     if quote.casefold().startswith("no "):
         return _finding(quote, False)

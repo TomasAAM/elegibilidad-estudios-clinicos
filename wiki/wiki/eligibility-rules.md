@@ -16,4 +16,6 @@ A failed inclusion or present exclusion yields `no_candidato`. Otherwise unresol
 
 These rules describe the [fictional implementation](../../src/eligibility/rules.py).
 
+The extractor supports age without a sex term and written-out HbA1c without a percent sign. Equivalent numeric matches count once. Recognized family and discontinued medication references do not establish active insulin use. Conflicting current insulin evidence, questions and denial of current participation in just one study leave the affected status unresolved. Clause cues cannot resolve arbitrary narrative context.
+
 Both biological sex codes are configured in StudyConfig using the supplied Norma Técnica N°231 reference. When age does not exempt the case, an unknown code leaves applicability unresolved.
