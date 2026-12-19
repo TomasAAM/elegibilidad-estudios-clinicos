@@ -1,7 +1,14 @@
-# Exploratory analysis
+# Análisis exploratorio
 
-Of 60 fictional notes, 56 contained all four headings. The observed headings always followed the expected order. Each patient appeared once. This limits analysis of repeated observations.
+De las 60 notas ficticias, 56 contenían los cuatro encabezados principales. Los encabezados presentes siempre seguían el orden esperado. Cada paciente aparecía una sola vez, por lo que no fue posible comparar distintas consultas de la misma persona.
 
-To examine author-specific wording, the exploration compared mean Jaccard similarity within and across six doctors. Repeated normalized trigrams gave 54.60% within and 55.31% across doctors. Nine optional phrases gave 22.05% and 22.96%. Neither comparison showed higher within-doctor similarity. The [script](../../scripts/explore.py) uses 9,999 permutations with seed 42.
+Para estudiar si la redacción dependía del autor, se comparó la similitud media de Jaccard entre notas del mismo médico y de médicos distintos. Participaron seis médicos.
 
-The baseline matched 17 of 30 outcomes. Seven rules matched all 30 outcomes and 210 criterion labels. All labels informed exploration, so these are development results. Independent validation would require unseen examples. See the [evaluation summary](../../README.md#results-on-the-30-supplied-labels).
+| Elementos comparados | Mismo médico | Médicos distintos |
+| --- | ---: | ---: |
+| Secuencias normalizadas de tres palabras que se repiten en la muestra | 54,60 % | 55,31 % |
+| Nueve frases opcionales | 22,05 % | 22,96 % |
+
+El [programa de análisis](../../scripts/explore.py) realiza 9.999 permutaciones con la semilla 42. Ninguna comparación mostró mayor similitud entre notas de un mismo médico.
+
+La regla simple acertó 17 de 30 resultados. El asistente acertó los 30 resultados y los 210 estados de los criterios. Todas las etiquetas se usaron durante la exploración. Para validar estos resultados de forma independiente se necesitarían ejemplos nuevos. Consulta el [resumen de la evaluación](../../README.md#resultados-en-las-30-notas-etiquetadas).

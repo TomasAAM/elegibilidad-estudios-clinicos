@@ -27,3 +27,7 @@ Pinned Python 3.12.10 and Black 26.3.1. Verified a fresh Git index checkout of t
 ## [2026-12-19] fix | Unresolved insulin references and submission checks
 
 An unrecognized insulin mention alongside a denial now prevents clearance. The regression suite reproduces both false candidate cases and checks family history, past treatment, positive evidence and suppression of unresolved quotations. The first seven submission snapshots passed their respective suites with local study inputs, reaching 22 passing tests. Run the locked checks from the committed revision for final reproducibility verification.
+
+## [2026-12-19] docs | Documentación del proyecto en español
+
+Se tradujeron el README, el índice y las ocho páginas de la wiki. El [historial en español](historial.md) recoge las entradas anteriores sin modificar el registro original. Se conservaron los comandos, los identificadores y las rutas del proyecto.

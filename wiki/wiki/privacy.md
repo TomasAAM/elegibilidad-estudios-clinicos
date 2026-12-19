@@ -1,9 +1,9 @@
-# Privacy
+# Privacidad
 
-Keep source records and reports local. Never log note text, disclose identifiers to a model or copy individual records into documentation. Use aggregate script output for comparisons.
+Mantén los registros originales y los informes en el entorno local. No guardes el texto de las notas en registros de ejecución, no entregues identificadores a un modelo ni copies registros individuales en la documentación. Usa resultados agregados para las comparaciones.
 
-[Local reporting](../../src/eligibility/privacy.py) checks record alignment, patient-code format, decision consistency and bounded verbatim evidence. Reports still contain a patient code and clinical information. A successful check does not establish clinical correctness.
+El [módulo de informes](../../src/eligibility/privacy.py) comprueba que la nota y la evaluación correspondan al mismo registro, que el código de paciente tenga el formato esperado y que la decisión concuerde con los hallazgos. También verifica que las citas sean literales y estén permitidas. El informe sigue siendo sensible porque contiene información clínica y un código de paciente.
 
-No model transport or consent mechanism exists. The assessment stores an immutable copy of findings and has no model fallback fields. Review [synthetic privacy checks](../../tests/unit/test_privacy.py) and [local package checks](../../tests/integration/test_privacy.py) whenever changing patterns or output.
+La lista de expresiones permitidas se mantiene por separado. Ampliar un patrón de extracción no autoriza por sí solo la divulgación de información adicional. El módulo verifica el resultado contra una copia inmutable de los hallazgos y redacta los avisos con nombres de criterios predefinidos. No autentica los hallazgos ni vuelve a interpretar la nota original. Superar estos controles no garantiza la validez clínica del resultado.
 
-The reporting allowlist is maintained independently. A new extraction pattern cannot authorize new disclosures. The report builder checks outcome consistency against a snapshot of findings and constructs notices from fixed criterion names. It does not authenticate the findings or re-interpret the source note.
+El sistema no envía datos a modelos ni gestiona el consentimiento. Al cambiar los patrones o el contenido de los informes, revisa las [pruebas con datos sintéticos](../../tests/unit/test_privacy.py) y las [pruebas con archivos locales](../../tests/integration/test_privacy.py).

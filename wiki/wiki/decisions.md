@@ -1,13 +1,12 @@
-# Decisions
+# Decisiones técnicas
 
-## 2026-12-19
+## 19 de diciembre de 2026
 
-- Keep the wiki inside the repository so documentation and source changes can be reviewed together. Keep immutable source material out of Git.
-- Separate scripts and tests from the importable package. A common reader avoids conflicting data paths and importing command-line code from tests.
-- Use uv with the Python 3.12.10 pin and locked Black development group. Runtime code uses the standard library. The README sets `PYTHONPATH` explicitly to import from the source checkout.
-- Keep original study materials in the ignored source directory. The default working inputs are local copies. Point `EST01_DATA_DIR` at the original directory to work from a single source.
-- Preserve deterministic local screening. Missing evidence triggers review unless another finding already disqualifies the record. No model receives note text.
-
-Keep output permissions independent from extraction. Reuse decision precedence for notice consistency and show actionable reasons without interpolating source text. Report recall and review referrals separately because an all-review classifier can satisfy the no-rejection condition.
-
-Build only Black from source because Windows Application Control blocked a compiled extension in the default wheel. The locked source build passed in a fresh environment. The initial sync requires access to build tools. Keep runtime dependencies empty.
+- **Documentación.** La wiki se mantiene en el repositorio para revisar juntos los cambios de código y documentación. Los archivos originales del estudio se conservan intactos fuera de Git.
+- **Organización.** Los programas ejecutables y las pruebas están separados del paquete importable. Un lector común evita discrepancias entre rutas y permite que las pruebas lean los datos sin importar programas de línea de comandos.
+- **Entorno.** El proyecto usa uv con Python 3.12.10 y una versión fija de Black en el grupo de desarrollo. El asistente solo necesita la biblioteca estándar. El README indica cómo configurar `PYTHONPATH` para importar el código directamente desde el repositorio.
+- **Compatibilidad con Windows.** Windows Application Control bloqueó una extensión compilada del paquete precompilado de Black. Por eso, solo Black se instala desde el código fuente. La instalación con las versiones fijadas funcionó en un entorno nuevo. La sincronización inicial necesita acceso a las herramientas de compilación.
+- **Datos locales.** La carpeta con los archivos originales está excluida de Git. Por defecto se usan copias locales. Para trabajar con una sola fuente, configura `EST01_DATA_DIR` con la ruta de la carpeta original.
+- **Evaluación.** Las reglas son deterministas y se ejecutan localmente. La falta de evidencia requiere revisión salvo que otro hallazgo ya descarte el caso. Ningún modelo recibe el texto de las notas.
+- **Informes.** Las restricciones de divulgación son independientes de la extracción. Los avisos siguen el mismo orden de decisión y explican qué revisar sin insertar texto libre de la nota.
+- **Métricas.** Se informa por separado la sensibilidad y el número de derivaciones a revisión. Un clasificador que derivara todos los casos a revisión cumpliría el requisito de no rechazar candidatos sin identificar a ninguno.

@@ -1,10 +1,12 @@
-# Testing
+# Pruebas
 
-Use the [PowerShell commands](../../README.md#run) from the repository root. Keep the `test_` filename prefix and package markers so unittest can discover both suites together.
+Ejecuta los [comandos de PowerShell](../../README.md#ejecución) desde la raíz del repositorio. Conserva el prefijo `test_` en los nombres de archivo y los archivos `__init__.py` para que `unittest` pueda detectar ambos conjuntos de pruebas.
 
-- [Unit tests](../../tests/unit/) use synthetic inputs and temporary files for CSV ingestion, rule boundaries and privacy checks. They must run without the study package.
-- [Integration tests](../../tests/integration/) use local files. The privacy check needs the notes CSV. The eligibility check also needs reference labels and acceptance examples. It verifies the full path from input to local report.
+- Las [pruebas unitarias](../../tests/unit/) usan datos sintéticos y archivos temporales para comprobar la lectura de CSV, los límites de las reglas y la privacidad. Deben funcionar sin los archivos del estudio.
+- Las [pruebas de integración](../../tests/integration/) usan archivos locales. La prueba de privacidad requiere el CSV de notas. La prueba de elegibilidad también necesita las etiquetas de referencia y los ejemplos de aceptación. Verifica el proceso completo desde la entrada hasta el informe local.
 
-A skipped integration test means its coverage was unavailable. Check the skip count before reporting full verification. Never print individual records on failure.
+Una prueba de integración omitida deja parte del proceso sin verificar. Revisa el número de omisiones antes de informar que la verificación fue completa. Si una prueba falla, no imprimas registros individuales.
 
-[Robustness tests](../../tests/unit/test_robustness.py) cover alternative wording, context, conflicting evidence, decision tampering, extraction changes and candidate recall. In December 2026 both targeted wording checks retained all 10 labeled candidates. See the [development results](../../README.md#wording-and-context-checks) for limitations.
+Las [pruebas de robustez](../../tests/unit/test_robustness.py) cubren variantes de redacción, contexto, evidencia contradictoria, alteraciones de la decisión, cambios en la extracción y sensibilidad para detectar candidatos. También comprueban que una mención de insulina sin interpretar no permita aceptar una negación como concluyente.
+
+En diciembre de 2026, las dos pruebas de redacción conservaron a los diez candidatos de referencia. Consulta las limitaciones en los [resultados de desarrollo](../../README.md#pruebas-de-redacción-y-contexto).

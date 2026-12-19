@@ -1,5 +1,7 @@
-# Project overview
+# Descripción del proyecto
 
-The assistant screens fictional Spanish-language notes against EST-01. It flags potential candidates, identifies disqualifying evidence and routes unresolved cases to review. A clinician must confirm eligibility. The supplied sample provides no evidence of real-world clinical performance.
+El asistente evalúa notas clínicas ficticias en español según los criterios del estudio EST-01. Identifica posibles candidatos, señala los motivos de exclusión y deriva a revisión los casos en que faltan antecedentes. Un profesional clínico debe confirmar la elegibilidad.
 
-Start with the [run instructions](../../README.md). See [rules](eligibility-rules.md) for decision logic and [privacy](privacy.md) before inspecting results.
+La muestra suministrada no permite estimar el desempeño en la práctica clínica real.
+
+Para comenzar, consulta las [instrucciones de instalación](../../README.md#instalación) y las [reglas de elegibilidad](eligibility-rules.md). Antes de examinar los resultados, revisa las [medidas de privacidad](privacy.md).

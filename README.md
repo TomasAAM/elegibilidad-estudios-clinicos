@@ -1,14 +1,14 @@
-# EST-01 eligibility screening
+# Evaluación de elegibilidad para el estudio EST-01
 
-Screen fictional Spanish-language clinical notes locally with deterministic Python rules. Results support review and have no external clinical validation.
+El asistente analiza notas clínicas ficticias en español y aplica siete reglas para identificar posibles candidatos, explicar las exclusiones y señalar qué antecedentes faltan. Todo el procesamiento se realiza localmente en Python. El equipo médico debe confirmar la elegibilidad. El sistema carece de validación clínica externa.
 
-[Project wiki](wiki/index.md) · [Architecture](wiki/wiki/architecture.md) · [Privacy](wiki/wiki/privacy.md)
+[Wiki del proyecto](wiki/index.md) · [Arquitectura](wiki/wiki/architecture.md) · [Privacidad](wiki/wiki/privacy.md)
 
-## Setup
+## Instalación
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands in PowerShell from the repository root. Tested with uv 0.10.12. The Python pin selects 3.12.10. The runtime uses only the standard library. Keep the Python pin, pyproject.toml and uv.lock together in version control.
+Instala [uv](https://docs.astral.sh/uv/getting-started/installation/) y ejecuta los siguientes comandos en PowerShell desde la raíz del repositorio. El proyecto se probó con uv 0.10.12 y usa Python 3.12.10. Mantén `.python-version`, `pyproject.toml` y `uv.lock` juntos en el control de versiones.
 
-Black 26.3.1 is a development dependency. The first sync builds Black from source for compatibility with Windows Application Control. It needs access to the package index for uncached packages and build tools.
+El asistente usa únicamente la biblioteca estándar de Python. Black 26.3.1 se usa durante el desarrollo. Para evitar problemas de compatibilidad con Windows Application Control, la primera sincronización instala Black desde el código fuente. Necesitarás acceso al índice de paquetes para descargar las herramientas de compilación y los paquetes que falten en la caché.
 
 ```powershell
 uv sync --locked
@@ -17,22 +17,20 @@ uv run --locked black --check src scripts tests
 New-Item -ItemType Directory -Force data/raw, data/processed | Out-Null
 ```
 
-The synthetic demo and unit tests work immediately. For the full evaluation, place local copies of `notas_clinicas.csv`, `etiquetas.csv` and `ejemplos_aceptacion.json` in `data/raw/`. Keep the originals unchanged. To read from another folder, set `$env:EST01_DATA_DIR` to its absolute path. No script writes patient reports to disk.
+La demostración y las pruebas unitarias funcionan sin los archivos del estudio. Para la evaluación completa, guarda copias locales de `notas_clinicas.csv`, `etiquetas.csv` y `ejemplos_aceptacion.json` en `data/raw/`. Conserva los originales sin cambios. Si prefieres leerlos desde otra carpeta, asigna su ruta absoluta a `$env:EST01_DATA_DIR`. Ningún programa guarda informes de pacientes en disco.
 
-## Synthetic demo
+## Demostración con datos ficticios
 
-Run this first from the repository root after setup. It needs no local study
-files. The three fictional cases show a potential candidate, an exclusion and
-a review, with English notices and verbatim Spanish evidence.
+Después de la instalación, ejecuta la demostración desde la raíz del repositorio. Los tres casos ilustran una posible candidatura, una exclusión y una derivación a revisión. Los avisos aparecen en inglés y las citas reproducen literalmente el texto en español.
 
 ```powershell
 $env:PYTHONPATH = "$PWD\src"
 uv run --locked python -X utf8 -m scripts.demo
 ```
 
-## Run
+## Ejecución
 
-Set the source path in each new shell before running commands.
+En cada sesión nueva de PowerShell, configura `PYTHONPATH` antes de ejecutar las pruebas, el análisis exploratorio y la evaluación.
 
 ```powershell
 $env:PYTHONPATH = "$PWD\src"
@@ -41,47 +39,39 @@ uv run --locked python -m scripts.explore
 uv run --locked python -m scripts.evaluate
 ```
 
-To run either [test suite](wiki/wiki/testing.md) independently, use the same source path and choose one command.
+Para ejecutar por separado las [pruebas unitarias y de integración](wiki/wiki/testing.md), conserva el mismo valor de `PYTHONPATH` y elige el comando correspondiente.
 
 ```powershell
 uv run --locked python -m unittest discover -s tests/unit -v
 uv run --locked python -m unittest discover -s tests/integration -v
 ```
 
-Unit tests use synthetic inputs. Integration tests skip when their required local files are missing. Exploration and evaluation require the CSV files. The acceptance test also requires the JSON file.
+Las pruebas unitarias usan datos sintéticos. Las de integración se omiten cuando faltan los archivos locales que necesitan. El análisis exploratorio y la evaluación requieren ambos archivos CSV. La prueba de aceptación también requiere el archivo JSON.
 
-## Exploration
-The script prints aggregates only. It checks section order, marker coverage,
-and consistency of supplied outcomes with supplied criterion labels.
-Marker coverage does not measure classification accuracy.
+## Análisis exploratorio
 
-Across 60 distinct patients and six doctors, 56 notes contain all four
-headings and all preserve their relative order. Mean Jaccard similarity for
-sets of normalized three-word sequences occurring in at least three notes
-was 54.60% within doctors and 55.31% across doctors. For nine optional
-phrases selected from this sample, the means were 22.05% and 22.96%.
-One-sided tests shuffled doctor assignments 9,999 times with fixed group
-sizes (seed 42). Neither comparison suggests greater similarity within
-doctors. These exploratory results apply only to this synthetic sample.
-No patient has repeat observations. All 30 labels contributed to exploration.
+El análisis muestra únicamente resultados agregados. Examina el orden de las secciones, la frecuencia con que detecta expresiones clínicas y la concordancia entre el resultado de referencia y las etiquetas de cada criterio. Detectar una expresión por sí solo no demuestra que el asistente la haya interpretado correctamente.
 
-## Local privacy boundary
+Las 60 notas corresponden a 60 pacientes y seis médicos. De ellas, 56 contienen los cuatro encabezados principales. Todas conservan el orden relativo de los encabezados presentes. Como cada paciente aparece una sola vez, no es posible comparar consultas sucesivas.
 
-Use `eligibility.privacy.local_report` for local physician output. Never serialize
-raw records, log note text, or forward reports to a model. Reports contain
-sensitive clinical information and a patient code. Notices use fixed language and criterion names to identify missing information
-or reasons for exclusion. A separate allowlist restricts verbatim excerpts.
-Unsupported evidence and outcomes inconsistent with the supplied findings
-block the report. Validation cannot establish whether the underlying
-interpretation is correct.
+| Similitud media de Jaccard | Mismo médico | Médicos distintos |
+| --- | ---: | ---: |
+| Secuencias normalizadas de tres palabras presentes en al menos tres notas | 54,60 % | 55,31 % |
+| Nueve frases opcionales seleccionadas en esta muestra | 22,05 % | 22,96 % |
 
-There is no LLM integration or consent mechanism. Keep processing local.
-Any future external processing requires a separate design with verified
-patient permission before disclosure. Redaction alone does not grant permission.
+En cada prueba unilateral se reasignaron las notas a los médicos 9.999 veces, conservando el tamaño de cada grupo y usando la semilla 42. Ninguna comparación mostró mayor similitud entre notas del mismo médico. Estos resultados se limitan a la muestra sintética. Las 30 notas etiquetadas participaron en la exploración.
 
-## Local eligibility screening
+## Privacidad de los informes
 
-The evaluator prints aggregate counts only. A local application can build a sensitive report in memory from a validated row.
+Usa `eligibility.privacy.local_report` para generar el informe médico local. Evita serializar los registros originales, guardar el texto de las notas en registros de ejecución o enviar informes a un modelo. El informe contiene un código de paciente e información clínica sensible.
+
+Los avisos usan frases predefinidas y nombres de criterios para indicar qué información falta o qué motiva la exclusión. Una lista independiente limita las citas textuales permitidas. El sistema bloquea el informe si una cita incumple esas restricciones o si la decisión contradice los hallazgos. Esta comprobación no garantiza que la interpretación clínica sea correcta.
+
+El proyecto no integra modelos de lenguaje ni gestiona el consentimiento. Mantén el procesamiento en el entorno local. Cualquier tratamiento externo futuro requeriría un diseño específico y la verificación previa del permiso del paciente. Ocultar los identificadores no sustituye ese permiso.
+
+## Evaluación local de la elegibilidad
+
+El programa de evaluación solo muestra resultados agregados. Una aplicación local puede generar un informe sensible en memoria a partir de una fila validada, representada aquí por `row`.
 
 ```python
 from eligibility.models import NoteRecord
@@ -92,75 +82,46 @@ note = NoteRecord(**row)
 report = local_report(note, assess(note))
 ```
 
-The supplied Norma Técnica N°231 reference defines biological sex codes
-1 (male) and 2 (female). Both are configured in `StudyConfig`. The fictional
-protocol exempts code 1 or age over 50 from pregnancy assessment. Otherwise,
-unrecognized codes leave pregnancy applicability unresolved.
+La Norma Técnica N.º 231 suministrada con el estudio define los códigos de sexo biológico 1 (hombre) y 2 (mujer). Ambos se configuran en `StudyConfig`. En el protocolo ficticio, el criterio de embarazo no se aplica a personas con código 1 ni a mayores de 50 años. Si la edad no permite descartar el criterio y el código es desconocido, su aplicabilidad queda pendiente.
 
-The simple baseline screens on age, explicit diabetes type and HbA1c.
-It rejects a known failed inclusion and sends missing required values to
-review. The assistant also evaluates diagnosis duration, pregnancy when
-applicable, renal function, insulin and participation in another study.
-A known disqualifier takes precedence over incomplete information.
-The reference date is December 16, 2026. When a month-only date falls in
-the exact cutoff month, the day is unknown and that criterion stays unresolved.
-Equivalent numeric values and repeated insulin statements with the same
-meaning are combined. Conflicting recognized values trigger review unless
-another finding settles the outcome.
+La **regla simple de referencia** evalúa la edad, el tipo de diabetes explícito y la HbA1c. Descarta el caso si se incumple un requisito conocido y solicita revisión si faltan datos necesarios. El **asistente** considera además la antigüedad del diagnóstico, el embarazo cuando corresponde, la función renal, el uso de insulina y la participación en otro estudio.
 
-### Results on the 30 supplied labels
+Una causa confirmada de exclusión tiene prioridad sobre la falta de información. La fecha de referencia es el 16 de diciembre de 2026. Si solo se conocen el mes y el año y coinciden con el límite del plazo, el criterio queda pendiente porque se desconoce el día exacto.
 
-Accuracy is the fraction of exact three-class matches. Candidate precision
-is the share of candidate alerts labeled as candidates.
+El asistente agrupa valores numéricos equivalentes y menciones repetidas de insulina con el mismo significado. Si reconoce datos contradictorios, solicita revisión salvo que otro hallazgo ya determine la exclusión.
 
-| Method | Accuracy | Candidate precision | Candidate recall |
+### Resultados en las 30 notas etiquetadas
+
+La **exactitud** mide la proporción de decisiones que coinciden con la clase de referencia. La **precisión** indica cuántas alertas de candidatura fueron correctas. La **sensibilidad** indica cuántos de los candidatos de referencia se identificaron.
+
+| Método | Exactitud | Precisión de las alertas | Sensibilidad para detectar candidatos |
 | --- | ---: | ---: | ---: |
-| Simple baseline | 17/30 (56.7%) | 10/23 (43.5%) | 10/10 |
-| Seven rules | 30/30 (100%) | 10/10 (100%) | 10/10 |
+| Regla simple | 17/30 (56,7 %) | 10/23 (43,5 %) | 10/10 |
+| Asistente con siete criterios | 30/30 (100 %) | 10/10 (100 %) | 10/10 |
 
-All 210 individual criterion statuses matched. Across all 60 notes the
-assistant predicted 20 candidates, 28 non-candidates and 12 reviews.
-Only 30 have ground truth. These are development results on a highly
-templated fictional dataset used during exploration. Unseen phrasing,
-historical references and negations outside the supported patterns can
-cause errors. No external validation was performed.
+El asistente acertó los 210 estados individuales de los criterios. En las 60 notas identificó 20 posibles candidatos, descartó 28 casos y derivó 12 a revisión. Solo 30 notas tienen etiquetas de referencia.
 
-### Wording and context checks
+Estos resultados corresponden al desarrollo del sistema. La muestra ficticia sigue una estructura muy uniforme y se utilizó durante la exploración. Las expresiones nuevas, los antecedentes históricos y las negaciones que no cubren las reglas pueden causar errores. No se realizó una validación externa.
 
-Two local experiments independently replaced one expression throughout the
-30 labeled notes, preserving the reference labels. Only the 29 notes with an
-HbA1c value changed in the second experiment. No modified records were saved.
+### Pruebas de redacción y contexto
 
-| Wording | Previous accuracy | Revised accuracy | Candidate recall before → after |
+En dos experimentos locales se sustituyó una expresión a la vez en las 30 notas etiquetadas, sin cambiar las etiquetas de referencia. En el segundo experimento solo cambiaron las 29 notas que contenían un valor de HbA1c. No se guardaron las versiones modificadas.
+
+| Cambio de redacción | Exactitud anterior | Exactitud actual | Candidatos detectados antes → después |
 | --- | ---: | ---: | ---: |
-| Age without a sex term | 17/30 | 30/30 | 0/10 → 10/10 |
-| Written-out HbA1c without % | 18/30 | 30/30 | 0/10 → 10/10 |
+| Edad sin mención del sexo | 17/30 | 30/30 | 0/10 → 10/10 |
+| HbA1c escrita con palabras y sin el símbolo % | 18/30 | 30/30 | 0/10 → 10/10 |
 
-These targeted checks reuse the development sample. They establish coverage
-of two protocol examples only. [Synthetic tests](tests/unit/test_robustness.py)
-also exercise discontinued treatment, family history, negation and conflicting
-statements. Context cues are limited to recognized phrases within clauses.
-Complex subject changes, chronology and unfamiliar medications can still
-lead to errors. A past prescription alone leaves current use unresolved.
-An unexplained insulin mention alongside a denial triggers review unless
-another finding already disqualifies the case. A medication name without
-an explicit insulin term may still be missed.
+Estas pruebas reutilizan la muestra de desarrollo y comprueban dos variantes del protocolo. Las [pruebas con datos sintéticos](tests/unit/test_robustness.py) también cubren tratamientos suspendidos, antecedentes familiares, negaciones y afirmaciones contradictorias.
 
-The evaluator counts candidate alerts separately from referrals for review.
-On the labeled notes, the assistant sent 6/30 to review and the baseline
-sent 1/30. Neither rejected a labeled candidate or sent one to review.
-The evaluation reports undefined precision if there are no candidate alerts.
+El asistente interpreta el contexto mediante expresiones conocidas dentro de cada enunciado. Puede equivocarse ante cambios de sujeto, cronologías complejas o medicamentos desconocidos. Una prescripción pasada por sí sola no aclara el uso actual. Si una negación aparece junto a otra mención de insulina que el asistente no logra interpretar, el caso pasa a revisión salvo que ya exista otra causa de exclusión. Un fármaco mencionado solo por su nombre, sin la palabra «insulina», puede pasar inadvertido.
 
-### Three observed baseline errors
+El programa distingue las alertas de candidatura de las derivaciones a revisión. Entre las notas etiquetadas, el asistente derivó 6 de 30 a revisión y la regla simple derivó 1 de 30. Ambos métodos identificaron a los diez candidatos de referencia. Si no hay alertas de candidatura, la precisión queda indefinida.
 
-The baseline incorrectly flagged eight non-candidates and five review
-cases as candidates. The assistant made no observed errors on these labels.
-Three examples of the baseline's failure modes follow.
+### Tres errores observados en la regla simple
 
-1. Two cases passed the initial screen despite current insulin use.
-   The assistant identified an active insulin medication as an exclusion.
-2. Two cases met the type requirement but had insufficient diagnosis
-   duration. The assistant compared the diagnosis month with the one-year
-   threshold instead of relying on type alone.
-3. One case lacked renal evidence. The baseline issued a candidate alert.
-   The assistant retained the unknown renal status and requested review.
+La regla simple clasificó como candidatos a ocho personas que debían quedar excluidas y a cinco que requerían revisión. El asistente coincidió con todas las etiquetas disponibles. Estos tres ejemplos explican las diferencias.
+
+1. **Uso actual de insulina.** Dos casos superaron la evaluación inicial pese a usar insulina. El asistente reconoció el tratamiento activo como motivo de exclusión.
+2. **Diagnóstico reciente.** Dos casos cumplían el requisito de tipo de diabetes, pero el diagnóstico tenía menos de un año. El asistente comparó el mes del diagnóstico con el plazo mínimo.
+3. **Función renal desconocida.** La regla simple emitió una alerta de candidatura en un caso sin datos renales. El asistente mantuvo el criterio sin resolver y solicitó revisión.
