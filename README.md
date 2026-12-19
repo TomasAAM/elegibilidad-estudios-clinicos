@@ -108,10 +108,6 @@ Equivalent numeric values and repeated insulin statements with the same
 meaning are combined. Conflicting recognized values trigger review unless
 another finding settles the outcome.
 
-An unexplained insulin mention alongside a denial triggers review unless
-another finding already disqualifies the case. A medication name without
-an explicit insulin term may still be missed.
-
 ### Results on the 30 supplied labels
 
 Accuracy is the fraction of exact three-class matches. Candidate precision
@@ -128,6 +124,27 @@ Only 30 have ground truth. These are development results on a highly
 templated fictional dataset used during exploration. Unseen phrasing,
 historical references and negations outside the supported patterns can
 cause errors. No external validation was performed.
+
+### Wording and context checks
+
+Two local experiments independently replaced one expression throughout the
+30 labeled notes, preserving the reference labels. Only the 29 notes with an
+HbA1c value changed in the second experiment. No modified records were saved.
+
+| Wording | Previous accuracy | Revised accuracy | Candidate recall before → after |
+| --- | ---: | ---: | ---: |
+| Age without a sex term | 17/30 | 30/30 | 0/10 → 10/10 |
+| Written-out HbA1c without % | 18/30 | 30/30 | 0/10 → 10/10 |
+
+These targeted checks reuse the development sample. They establish coverage
+of two protocol examples only. [Synthetic tests](tests/unit/test_robustness.py)
+also exercise discontinued treatment, family history, negation and conflicting
+statements. Context cues are limited to recognized phrases within clauses.
+Complex subject changes, chronology and unfamiliar medications can still
+lead to errors. A past prescription alone leaves current use unresolved.
+An unexplained insulin mention alongside a denial triggers review unless
+another finding already disqualifies the case. A medication name without
+an explicit insulin term may still be missed.
 
 The evaluator counts candidate alerts separately from referrals for review.
 On the labeled notes, the assistant sent 6/30 to review and the baseline

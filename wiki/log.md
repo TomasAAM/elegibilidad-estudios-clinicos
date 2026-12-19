@@ -11,3 +11,19 @@ Kept the test_ prefix and split discovery by input requirements. Nine unit tests
 ## [2026-12-19] chore | Organize the initial local history
 
 Grouped the project into seven approved commits covering setup, ingestion, exploration, privacy, screening, evaluation and documentation. Tests accompany the features they exercise. Study files remain local.
+
+## [2026-12-19] fix | P0 and P1 screening review
+
+Separated report permissions from extraction, checked decision consistency, added criterion-specific notices and extended context and wording coverage. Both wording experiments matched 30/30 labeled outcomes. The original data retained 210/210 criterion matches. All 17 tests passed with inputs present. Without inputs only the two integration tests skipped. No model integration or new dependencies.
+
+## [2026-12-19] refactor | Submission cleanup and synthetic demonstration
+
+Removed unused model fallback fields, centralized N°231 codes and made finding maps read-only snapshots. The new demo runs three fictional cases without data files. A clean working-tree copy on Python 3.12.10 passed 18 unit tests with two integration skips without inputs. With local inputs all 20 passed, including the acceptance examples. Evaluation reproduced 30/30 outcomes and 210/210 criteria.
+
+## [2026-12-19] chore | Lock development environment with uv
+
+Pinned Python 3.12.10 and Black 26.3.1. Verified a fresh Git index checkout of the pending submission with uv 0.10.12, an empty cache and a new virtual environment. The demo and 18 unit tests ran without study inputs, with two integration skips. Pointing the checkout at local inputs passed 20 tests, 30 outcomes and 210 criteria. Black checked 20 Python files. No study files were copied.
+
+## [2026-12-19] fix | Unresolved insulin references and submission checks
+
+An unrecognized insulin mention alongside a denial now prevents clearance. The regression suite reproduces both false candidate cases and checks family history, past treatment, positive evidence and suppression of unresolved quotations. The first seven submission snapshots passed their respective suites with local study inputs, reaching 22 passing tests. Run the locked checks from the committed revision for final reproducibility verification.
