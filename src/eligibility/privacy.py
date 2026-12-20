@@ -4,6 +4,7 @@ import re
 
 from .models import (
     ALL_CRITERIA,
+    EXCLUSION_CRITERIA,
     STUDY_CODE_PATTERN,
     Finding,
     NoteRecord,
@@ -76,15 +77,34 @@ def _evidence(note: NoteRecord, key: str, finding: Finding) -> dict[str, str | N
 
 
 def _notice(code: str, outcome: Outcome, fields: dict[str, Finding]) -> str:
-    if outcome == Outcome.CANDIDATO:
-        return f"Potential {code} candidate. Confirm eligibility."
-    if outcome == Outcome.REVISAR:
-        missing = [
-            _NAMES[k] for k in ALL_CRITERIA if fields[k].status == Status.SIN_INFO
-        ]
-        return f"{code} review required. Verify " + ", ".join(missing) + "."
-    reasons = [_NAMES[k] for k in ALL_CRITERIA if _disqualifies(k, fields[k])]
-    return f"{code} criteria not met. Check " + ", ".join(reasons) + "."
+    headline = {
+        Outcome.CANDIDATO: f"Potential {code} candidate. Confirm eligibility.",
+        Outcome.REVISAR: f"{code} review required.",
+        Outcome.NO_CANDIDATO: f"{code} criteria not met.",
+    }
+    groups: dict[str, list[str]] = {
+        label: []
+        for label in ("Met", "Exclusions absent", "Disqualifying", "Verify", "N/A")
+    }
+    for key in ALL_CRITERIA:
+        finding = fields[key]
+        if finding.status == Status.SIN_INFO:
+            label = "Verify"
+        elif finding.status == Status.NO_APLICA:
+            label = "N/A"
+        elif _disqualifies(key, finding):
+            label = "Disqualifying"
+        elif key in EXCLUSION_CRITERIA:
+            label = "Exclusions absent"
+        else:
+            label = "Met"
+        groups[label].append(_NAMES[key])
+    parts = [headline[outcome]]
+    for label, names in groups.items():
+        if names:
+            prefix = "Verify " if label == "Verify" else f"{label}: "
+            parts.append(prefix + ", ".join(names) + ".")
+    return " ".join(parts)
 
 
 def local_report(note: NoteRecord, result: PatientResult) -> dict[str, object]:

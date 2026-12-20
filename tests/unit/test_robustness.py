@@ -84,7 +84,10 @@ class _RobustnessTests(unittest.TestCase):
     def test_extraction_cannot_expand_output(self) -> None:
         note = _case("No usa insulina", "Usa insulina +56900000000")
         with patch.dict(EVIDENCE_PATTERNS, {"insulina": r"Usa insulina \+[0-9]+"}):
-            result = assess(note)
+            self.assertIsNone(assess(note).findings["insulina"].quote)
+            # Simulate failure of both upstream controls to isolate the report filter.
+            with patch("eligibility.rules._masked_text", return_value=note.texto):
+                result = assess(note)
             self.assertIn("+569", result.findings["insulina"].quote)
             with self.assertRaisesRegex(
                 ValueError, "^Local output blocked by privacy checks[.]$"

@@ -9,4 +9,4 @@
 - [Pruebas](wiki/testing.md) explica qué verifica cada conjunto de pruebas y cuándo se omiten las de integración.
 - [Decisiones técnicas](wiki/decisions.md) documenta los motivos de las principales decisiones de diseño.
 
-[Historial en español](historial.md) · [Registro original](log.md) · [Convenciones de la wiki](AGENTS.md) · [Instrucciones de ejecución](../README.md#ejecución)
+[Historial del proyecto](historial.md) · [Decisiones y uso de IA](../SUBMISSION.md) · [Instrucciones de ejecución](../README.md#ejecución)

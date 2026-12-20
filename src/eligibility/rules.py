@@ -6,6 +6,7 @@ from dataclasses import replace
 from datetime import date
 
 from .config import default_config
+from .redaction import _masked_text
 from .models import (
     ALL_CRITERIA,
     EXCLUSION_CRITERIA,
@@ -252,6 +253,7 @@ def baseline(note: NoteRecord, cfg: StudyConfig | None = None) -> Outcome:
     True
     """
     cfg = cfg or default_config()
+    note = replace(note, texto=_masked_text(note.texto))
     diagnosis = _diagnosis(note, cfg)
     if diagnosis.quote and diagnosis.icd10 is None:
         return Outcome.NO_CANDIDATO
@@ -284,6 +286,7 @@ def assess(note: NoteRecord, cfg: StudyConfig | None = None) -> PatientResult:
     True
     """
     cfg = cfg or default_config()
+    note = replace(note, texto=_masked_text(note.texto))
     age = _age(note, cfg)
     fields = {
         "edad": age,

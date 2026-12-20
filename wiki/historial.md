@@ -1,6 +1,6 @@
 # Historial del proyecto
 
-Esta página recoge en español las entradas del [registro original](log.md). Las cifras de pruebas corresponden a cada etapa del desarrollo.
+Esta página resume las principales etapas del desarrollo. Las cifras de pruebas corresponden a cada etapa.
 
 ## 19 de diciembre de 2026
 
@@ -45,3 +45,9 @@ Las primeras siete versiones de la entrega pasaron sus respectivas pruebas con l
 ### Documentación en español
 
 Se tradujeron el README, el índice y las ocho páginas de la wiki. Se conservaron los ejemplos ejecutables y se creó este historial en español para mantener intactas las entradas originales.
+
+### Preparación de la entrega
+
+Se incorporaron la codificación E11, la detección de estudios terminados recientemente, la configuración en TOML y la demostración de un error de interpretación de la antigüedad del diagnóstico. En la revisión final se ampliaron los avisos, se agregó el registro explícito de acciones médicas y se ocultaron los datos de contacto reconocidos antes de evaluar los criterios.
+
+Pasaron las 38 pruebas con los archivos locales. En una extracción limpia del ZIP pasaron las 36 pruebas unitarias y se omitieron las dos de integración por falta de los datos privados. Ambas demostraciones funcionaron sin esos datos.

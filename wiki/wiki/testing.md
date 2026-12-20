@@ -1,5 +1,7 @@
 # Pruebas
 
+La entrega incluye 36 pruebas unitarias y dos de integración. Las [pruebas de revisión médica](../../tests/unit/test_review.py) verifican el contenido de los avisos, el ocultamiento de datos y el historial de acciones. Una prueba de robustez simula una falla del filtro de entrada para comprobar que el informe siga bloqueando citas no autorizadas. Sin los archivos locales del estudio, se omiten únicamente las dos pruebas de integración.
+
 Ejecuta los [comandos de PowerShell](../../README.md#ejecución) desde la raíz del repositorio. Conserva el prefijo `test_` en los nombres de archivo y los archivos `__init__.py` para que `unittest` pueda detectar ambos conjuntos de pruebas.
 
 - Las [pruebas unitarias](../../tests/unit/) usan datos sintéticos y archivos temporales para comprobar la lectura de CSV, los límites de las reglas y la privacidad. Deben funcionar sin los archivos del estudio.

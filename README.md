@@ -1,5 +1,9 @@
 # Evaluación de elegibilidad para el estudio EST-01
 
+**Guía de entrega** · [Decisiones técnicas y uso de IA](SUBMISSION.md) · [Demostración para la defensa](scripts/defense.py) · [Resultados](#resultados-en-las-30-notas-etiquetadas)
+
+En las 30 notas etiquetadas, el asistente acertó las 30 decisiones y la regla simple acertó 17. Ambos métodos detectaron a los 10 candidatos. Se priorizó la sensibilidad porque descartar a un candidato podría dejarlo sin evaluación médica. La precisión indica qué proporción de los avisos de candidatura fue correcta. La exactitud también considera los casos que debían quedar en revisión. Estos resultados corresponden a la muestra de desarrollo.
+
 El asistente analiza notas clínicas ficticias en español y aplica siete reglas para identificar posibles candidatos, explicar las exclusiones y señalar qué antecedentes faltan. Todo el procesamiento se realiza localmente en Python. El equipo médico debe confirmar la elegibilidad. El sistema carece de validación clínica externa.
 
 [Wiki del proyecto](wiki/index.md) · [Arquitectura](wiki/wiki/architecture.md) · [Privacidad](wiki/wiki/privacy.md)
@@ -117,11 +121,11 @@ En una ejecución local con Python 3.12.10, se procesaron las 60 notas una vez p
 
 | Indicador | Resultado observado |
 | --- | ---: |
-| Tiempo medio por nota | 0,513 ms |
-| Mediana por nota | 0,485 ms |
-| Percentil 95 por nota | 0,732 ms |
-| Tiempo medio por lote de 60 notas | 30,830 ms |
-| Rendimiento secuencial | 1.946 notas/s |
+| Tiempo medio por nota | 0,373 ms |
+| Mediana por nota | 0,367 ms |
+| Percentil 95 por nota | 0,424 ms |
+| Tiempo medio por lote de 60 notas | 22,411 ms |
+| Rendimiento secuencial | 2.677 notas/s |
 
 El percentil 95 corresponde al valor en la posición 1.140 de los 1.200 tiempos ordenados de menor a mayor. Se repitieron las mismas 60 notas. El rendimiento depende del equipo, de su carga y de la longitud de los textos.
 
@@ -156,8 +160,31 @@ from eligibility.privacy import local_report
 from eligibility.rules import assess
 
 note = NoteRecord(**row)
-report = local_report(note, assess(note))
+result = assess(note)
+report = local_report(note, result)
 ```
+
+### Revisión médica y privacidad
+
+Antes de evaluar los criterios, ambos métodos ocultan los campos de contacto reconocidos, los correos electrónicos, los teléfonos chilenos y los RUT que coinciden con los patrones previstos. La nota original se conserva localmente para comprobar las citas. Los nombres que aparecen fuera de los campos reconocidos pueden pasar inadvertidos. Un filtro independiente limita las citas del informe a expresiones clínicas permitidas. El prototipo se diseñó para los datos ficticios del desafío.
+
+El aviso distingue los requisitos de inclusión cumplidos, las exclusiones descartadas, los motivos de exclusión, los datos pendientes y los criterios que no corresponden. La aplicación que muestra el informe debe registrar cada acción del médico de forma explícita. Generar el informe por sí solo no registra una lectura.
+
+```python
+from eligibility.review import record_action
+
+# Registrar la lectura solo cuando el médico abra el informe.
+record_action(note, result, "viewed")
+# Si acepta evaluar al paciente, usar "accepted_for_evaluation". Si lo descarta, usar "dismissed".
+```
+
+El prototipo admite un solo usuario y guarda la fecha y hora UTC, el código del estudio, el código del paciente y la acción en `data/processed/reviews.csv`. Git ignora este archivo confidencial. Se supone una evaluación por paciente y estudio. El sistema no autentica al usuario. Las acciones del médico no modifican la clasificación inicial. El sistema no contacta al paciente.
+
+## Uso de inteligencia artificial
+
+Se utilizó OpenAI Codex para revisar la entrega, redactar los avisos, ocultar datos personales, implementar el registro de acciones médicas, preparar pruebas de regresión y verificar la documentación y los resultados. El [resumen de la entrega](SUBMISSION.md) detalla las comprobaciones y correcciones. La evaluación se ejecuta localmente en Python, sin llamadas a modelos ni costos de API.
+
+## Interpretación de los criterios
 
 La Norma Técnica N.º 231 suministrada con el estudio define los códigos de sexo biológico 1 (hombre) y 2 (mujer). Ambos se configuran en `StudyConfig`. En el protocolo ficticio, el criterio de embarazo no se aplica a personas con código 1 ni a mayores de 50 años. Si la edad no permite descartar el criterio y el código es desconocido, su aplicabilidad queda pendiente.
 

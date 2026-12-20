@@ -43,3 +43,11 @@ Se separaron los umbrales del protocolo y los códigos de la Norma Técnica N.º
 ## [2026-12-19] chore | Remove unused directory placeholders
 
 Setup creates only the study input directory. Removed the empty wiki source marker and kept private paths ignored. All 35 tests passed without skips.
+
+## [2026-12-19] feat | Prepare EST-01 submission
+
+Added pre-screening contact masking, grouped notices and explicit physician actions. Updated the submission summary, privacy guidance and benchmark. All 38 tests passed locally without skips. The labeled results remained 30/30 decisions and 210/210 criterion states. Private inputs and action history remain outside the submission.
+
+## [2026-12-19] docs | Documentación de entrega en español
+
+Se contrastaron los textos con el código y las pruebas. Se aclaró que el registro de acciones requiere una llamada explícita y que el prototipo no envía los avisos. Se conservó el registro original fuera del paquete de entrega.
