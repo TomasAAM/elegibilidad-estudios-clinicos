@@ -16,3 +16,7 @@
 | `no_aplica` | El criterio no corresponde al caso. |
 
 Las [reglas de elegibilidad](eligibility-rules.md) explican cómo se combinan los estados para determinar el resultado.
+
+## Código diagnóstico del informe
+
+`findings.diagnostico.icd10` contiene la categoría CIE-10 `E11` para diabetes tipo 2 reconocida o `None` cuando no se puede asignar. Es un valor derivado independiente de la antigüedad del diagnóstico. El campo `quote` conserva la evidencia literal permitida. El informe local no acepta códigos arbitrarios.

@@ -7,7 +7,8 @@ _MONTH = (
 EVIDENCE_PATTERNS = {
     "edad": r"paciente (?:(?:hombre|mujer) )?de [0-9]{1,3} años",
     "diagnostico": (
-        rf"diabetes mellitus tipo [12](?: diagnosticada en {_MONTH} de [0-9]{{4}})?"
+        r"(?:diabetes mellitus tipo [12]|dm2|dm tipo 2|e11)"
+        rf"(?:(?: diagnosticada en| desde) {_MONTH} de [0-9]{{4}})?"
     ),
     "hba1c": (
         r"(?:hba1c|hemoglobina glicosilada) [0-9]{1,2}"

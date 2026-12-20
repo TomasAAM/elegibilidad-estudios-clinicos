@@ -49,6 +49,7 @@ def _main() -> None:
         )
         report = local_report(note, assess(note, cfg))
         print(f"\n{report['notice']}")
+        print("  ICD-10:", report["findings"]["diagnostico"]["icd10"] or "-")
         for key, field in report["findings"].items():
             label = _label(key, field["status"])
             print(f"  {_TITLES[key]:18} {label:10} {field['quote'] or '-'}")

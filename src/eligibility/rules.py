@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date
 
 from .models import (
@@ -60,6 +61,16 @@ def _matches(note: NoteRecord, key: str) -> list[str]:
                 return []
             if _FAMILY.search(before):
                 continue
+            if key == "diagnostico" and re.match(
+                r"\s*(?:descartad[ao]|no confirmad[ao]|en estudio)\b", after
+            ):
+                return []
+            if key == "diagnostico" and re.search(
+                r"\b(?:sin(?: antecedentes de)?|descartada|sospecha de|riesgo de|"
+                r"descartar)\s+$",
+                before,
+            ):
+                return []
             if _UNCERTAIN.search(before) or re.search(
                 r"\bno(?:\s+\w+){0,3}\s+$", before
             ):
@@ -121,19 +132,26 @@ def _months_ago(quote: str, reference: date) -> int:
 
 
 def _diagnosis(note: NoteRecord, cfg: StudyConfig) -> Finding:
-    quote = _match(note, "diagnostico")
-    if not quote:
+    quotes = _matches(note, "diagnostico")
+    if not quotes:
         return _UNKNOWN
-    if "tipo 1" in quote.casefold():
-        return _finding(quote, False)
-    if "diagnosticada" not in quote.casefold():
-        return _finding(quote, None)
-    months = _months_ago(quote, cfg.reference_date)
+    type_one = [q for q in quotes if "tipo 1" in q.casefold()]
+    if type_one and len(type_one) != len(quotes):
+        return _UNKNOWN
+    if type_one:
+        return _finding(quotes[0], False)
+    dates = {
+        _months_ago(q, cfg.reference_date): q
+        for q in quotes
+        if re.search(r" de [0-9]{4}$", q, re.I)
+    }
+    if len(dates) != 1:
+        return Finding(Status.SIN_INFO, quotes[0], icd10="E11")
+    months, quote = dates.popitem()
     threshold = 12 * cfg.min_diagnosis_years
     # A month-only date cannot resolve the exact anniversary.
-    if months < 0 or months == threshold:
-        return _finding(quote, None)
-    return _finding(quote, months > threshold)
+    eligible = None if months < 0 or months == threshold else months > threshold
+    return replace(_finding(quote, eligible), icd10="E11")
 
 
 def _pregnancy(note: NoteRecord, age: Finding, cfg: StudyConfig) -> Finding:
@@ -210,13 +228,13 @@ def baseline(note: NoteRecord, cfg: StudyConfig = StudyConfig()) -> Outcome:
     >>> baseline(NoteRecord("", "", "", "", "", "")) == Outcome.REVISAR
     True
     """
-    diagnosis = _match(note, "diagnostico")
-    if diagnosis and "tipo 1" in diagnosis.casefold():
+    diagnosis = _diagnosis(note, cfg)
+    if diagnosis.quote and diagnosis.icd10 is None:
         return Outcome.NO_CANDIDATO
     statuses = {_age(note, cfg).status, _hba1c(note, cfg).status}
     if Status.NO_CUMPLE in statuses:
         return Outcome.NO_CANDIDATO
-    if not diagnosis or Status.SIN_INFO in statuses:
+    if not diagnosis.quote or Status.SIN_INFO in statuses:
         return Outcome.REVISAR
     return Outcome.CANDIDATO
 

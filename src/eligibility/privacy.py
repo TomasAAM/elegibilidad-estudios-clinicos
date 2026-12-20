@@ -20,7 +20,8 @@ _MONTH = (
 _ALLOWED = {
     "edad": r"paciente (?:hombre |mujer )?de [0-9]{1,3} años",
     "diagnostico": (
-        rf"diabetes mellitus tipo [12](?: diagnosticada en {_MONTH} de [0-9]{{4}})?"
+        r"(?:diabetes mellitus tipo [12]|dm tipo 2|dm2|e11)"
+        rf"(?:(?: desde| diagnosticada en) {_MONTH} de [0-9]{{4}})?"
     ),
     "hba1c": (
         r"(?:hemoglobina glicosilada|hba1c) [0-9]{1,2}(?:[.,][0-9]{1,2})?(?: ?%)?"
@@ -61,7 +62,13 @@ def _evidence(note: NoteRecord, key: str, finding: Finding) -> dict[str, str | N
             raise ValueError(_BLOCKED)
     elif finding.status not in (Status.SIN_INFO, Status.NO_APLICA):
         raise ValueError(_BLOCKED)
-    return {"status": finding.status.value, "quote": quote}
+    evidence = {"status": finding.status.value, "quote": quote}
+    if key == "diagnostico":
+        expected = "E11" if quote and "tipo 1" not in quote.casefold() else None
+        if finding.icd10 != expected:
+            raise ValueError(_BLOCKED)
+        evidence["icd10"] = expected
+    return evidence
 
 
 def _notice(outcome: Outcome, fields: dict[str, Finding]) -> str:

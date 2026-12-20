@@ -84,6 +84,8 @@ report = local_report(note, assess(note))
 
 La Norma Técnica N.º 231 suministrada con el estudio define los códigos de sexo biológico 1 (hombre) y 2 (mujer). Ambos se configuran en `StudyConfig`. En el protocolo ficticio, el criterio de embarazo no se aplica a personas con código 1 ni a mayores de 50 años. Si la edad no permite descartar el criterio y el código es desconocido, su aplicabilidad queda pendiente.
 
+**Codificación CIE-10.** El campo `report["findings"]["diagnostico"]["icd10"]` contiene `E11` cuando se identifica diabetes tipo 2 en el paciente. El asistente reconoce la descripción completa, `DM2`, `DM tipo 2` y `E11`. Si solo se menciona el diagnóstico, el código puede estar presente aunque falte la fecha. Si el diagnóstico tiene menos de un año, se conserva E11 y el requisito de antigüedad queda en `no_cumple`. Una referencia familiar o una negación reconocida no justifican asignar E11.
+
 La **regla simple de referencia** evalúa la edad, el tipo de diabetes explícito y la HbA1c. Descarta el caso si se incumple un requisito conocido y solicita revisión si faltan datos necesarios. El **asistente** considera además la antigüedad del diagnóstico, el embarazo cuando corresponde, la función renal, el uso de insulina y la participación en otro estudio.
 
 Una causa confirmada de exclusión tiene prioridad sobre la falta de información. La fecha de referencia es el 16 de diciembre de 2026. Si solo se conocen el mes y el año y coinciden con el límite del plazo, el criterio queda pendiente porque se desconoce el día exacto.

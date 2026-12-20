@@ -129,6 +129,8 @@ class Finding:
         Short machine-readable explanation (value parsed, reason, ...).
     value : float | None
         Parsed numeric value when relevant (age, HbA1c, eGFR).
+    icd10 : str | None
+        Diagnosis category, independent of the protocol duration threshold.
 
     Examples
     --------
@@ -139,6 +141,7 @@ class Finding:
     quote: str | None = None
     detail: str = ""
     value: float | None = None
+    icd10: str | None = None
 
 
 @dataclass(frozen=True, repr=False)
