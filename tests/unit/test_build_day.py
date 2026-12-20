@@ -1,11 +1,14 @@
 """Synthetic checks for diagnosis coding, temporal rules and local measurement."""
 
+import io
 import unittest
+from contextlib import redirect_stdout
 from dataclasses import replace
 
-from eligibility.models import NoteRecord, Outcome, Status
+from eligibility.models import NoteRecord, Outcome, Status, StudyConfig
 from eligibility.privacy import local_report
 from eligibility.rules import assess
+from scripts.defense import _CASES, _main
 
 
 def _note(text: str) -> NoteRecord:
@@ -84,3 +87,19 @@ class _BuildDayTests(unittest.TestCase):
                 result = assess(note)
                 self.assertEqual(result.findings["otro_estudio"].status, expected)
                 local_report(note, result)
+
+    def test_threshold_changes_do_not_change_defaults(self) -> None:
+        note = _note(_CASES[1][0])
+        self.assertEqual(assess(note).outcome, Outcome.NO_CANDIDATO)
+        custom = StudyConfig(other_study_months=1)
+        self.assertEqual(assess(note, custom).outcome, Outcome.CANDIDATO)
+        self.assertEqual(assess(note).outcome, Outcome.NO_CANDIDATO)
+
+    def test_defense_demo(self) -> None:
+        output = io.StringIO()
+        with redirect_stdout(output):
+            _main()
+        self.assertIn(
+            "Expected: no_candidato | Observed: no_candidato", output.getvalue()
+        )
+        self.assertIn("Expected: candidato | Observed:", output.getvalue())

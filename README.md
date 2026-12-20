@@ -28,6 +28,27 @@ $env:PYTHONPATH = "$PWD\src"
 uv run --locked python -X utf8 -m scripts.demo
 ```
 
+### Defensa del Build Day
+
+La [demostración de la defensa](scripts/defense.py) ejecuta el asistente sobre dos notas sintéticas y compara la decisión observada con la que se espera según el protocolo. No lee archivos de pacientes.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+uv run --locked python -X utf8 -m scripts.defense
+```
+
+**Un error que todavía se puede reproducir**
+
+> Paciente de 58 años. HbA1c 8,4 %. VFG estimada 72 mL/min. No usa insulina. No participa en otros estudios clínicos. DM2 desde hace ocho años.
+
+El protocolo indica `candidato`, pero el asistente devuelve `revisar`. Reconoce la diabetes tipo 2 y asigna E11. Para estimar la antigüedad del diagnóstico busca un mes y un año. No convierte «desde hace ocho años» en una duración, de modo que deja ese criterio en `sin_info`. Esto genera una revisión adicional.
+
+**Una falsa candidatura que se corrigió**
+
+En el segundo caso, la persona ya no participa en otros estudios, pero terminó uno hace dos meses. La versión `18b1a8e` devolvía `candidato`. La versión actual reconoce la participación dentro de los últimos seis meses y devuelve `no_candidato`. La negación en presente y el antecedente reciente son compatibles.
+
+**¿Por qué debe decidir el equipo médico?** Una cita puede ser literal y omitir otro antecedente que cambia la decisión. El profesional debe contrastar el aviso con la nota completa, verificar la cronología, aclarar las dudas y confirmar la elegibilidad según el protocolo. Los aciertos en una muestra de desarrollo no garantizan el mismo desempeño ante otra forma de redactar.
+
 ## Ejecución
 
 En cada sesión nueva de PowerShell, configura `PYTHONPATH` antes de ejecutar las pruebas, el análisis exploratorio y la evaluación.
