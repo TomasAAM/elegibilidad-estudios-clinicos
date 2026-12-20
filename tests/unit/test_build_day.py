@@ -6,7 +6,8 @@ from contextlib import redirect_stdout
 from dataclasses import replace
 from unittest.mock import patch
 
-from eligibility.models import NoteRecord, Outcome, Status, StudyConfig
+from eligibility.config import load_config
+from eligibility.models import NoteRecord, Outcome, Status
 from eligibility.privacy import local_report
 from eligibility.rules import assess
 from scripts.benchmark import _measure
@@ -93,7 +94,7 @@ class _BuildDayTests(unittest.TestCase):
     def test_threshold_changes_do_not_change_defaults(self) -> None:
         note = _note(_CASES[1][0])
         self.assertEqual(assess(note).outcome, Outcome.NO_CANDIDATO)
-        custom = StudyConfig(other_study_months=1)
+        custom = replace(load_config(), other_study_months=1)
         self.assertEqual(assess(note, custom).outcome, Outcome.CANDIDATO)
         self.assertEqual(assess(note).outcome, Outcome.NO_CANDIDATO)
 

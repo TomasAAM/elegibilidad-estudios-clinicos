@@ -38,6 +38,7 @@ class _PrivacyTests(unittest.TestCase):
                 note.medico_id,
                 Outcome.REVISAR,
                 findings,
+                study_code="EST-01",
                 notice=note.texto,
             )
             report = local_report(note, result)

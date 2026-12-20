@@ -1,5 +1,6 @@
 """Run the current assistant on synthetic Build Day cases only."""
 
+from eligibility.config import default_config
 from eligibility.models import NoteRecord, Outcome
 from eligibility.privacy import local_report
 from eligibility.rules import assess
@@ -26,10 +27,13 @@ _CASES = (
 
 
 def _main() -> None:
-    print("EST-01 | Build Day | Synthetic examples only")
+    cfg = default_config()
+    print(f"{cfg.study_code} | Build Day | Synthetic examples only")
     for text, expected, key in _CASES:
-        note = NoteRecord("demo", "PAC-001", "7", "1", "demo", text)
-        report = local_report(note, assess(note))
+        note = NoteRecord(
+            "demo", "PAC-001", cfg.medical_record_code, cfg.male_sex_code, "demo", text
+        )
+        report = local_report(note, assess(note, cfg))
         print(f"\n{text}")
         print(f"Expected: {expected.value} | Observed: {report['outcome']}")
         print(f"{key}: {report['findings'][key]['status']}")

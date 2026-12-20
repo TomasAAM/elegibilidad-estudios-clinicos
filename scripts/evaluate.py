@@ -2,6 +2,7 @@
 
 from collections import Counter
 
+from eligibility.config import cli_config, default_config
 from eligibility.ingestion import read_rows
 from eligibility.models import (
     ALL_CRITERIA,
@@ -41,6 +42,12 @@ def _metrics(matrix: Counter[tuple[str, str]]) -> dict[str, str | int]:
 
 
 def _main() -> None:
+    cfg = cli_config()
+    print(f"Study: {cfg.study_code}")
+    if cfg != default_config():
+        print(
+            "Variant compared with original labels. These are not validation results for the variant."
+        )
     labels = read_rows("etiquetas.csv")
     notes = read_rows("notas_clinicas.csv")
     expected = {r["nota_id"]: r for r in labels}
@@ -59,13 +66,13 @@ def _main() -> None:
     totals = Counter()
     for row in notes:
         note = NoteRecord(**row)
-        result = assess(note)
+        result = assess(note, cfg)
         report = local_report(note, result)
         totals[report["outcome"]] += 1
         if note.nota_id not in expected:
             continue
         gold = expected[note.nota_id]
-        simple = baseline(note).value
+        simple = baseline(note, cfg).value
         truth = next((v.value for v in Outcome if v.value == gold["resultado"]), None)
         if truth is None:
             raise ValueError("Invalid outcome label.")

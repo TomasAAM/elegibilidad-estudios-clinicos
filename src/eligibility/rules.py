@@ -5,6 +5,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import date
 
+from .config import default_config
 from .models import (
     ALL_CRITERIA,
     EXCLUSION_CRITERIA,
@@ -154,12 +155,12 @@ def _diagnosis(note: NoteRecord, cfg: StudyConfig) -> Finding:
         if re.search(r" de [0-9]{4}$", q, re.I)
     }
     if len(dates) != 1:
-        return Finding(Status.SIN_INFO, quotes[0], icd10="E11")
+        return Finding(Status.SIN_INFO, quotes[0], icd10=cfg.icd10)
     months, quote = dates.popitem()
     threshold = 12 * cfg.min_diagnosis_years
     # A month-only date cannot resolve the exact anniversary.
     eligible = None if months < 0 or months == threshold else months > threshold
-    return replace(_finding(quote, eligible), icd10="E11")
+    return replace(_finding(quote, eligible), icd10=cfg.icd10)
 
 
 def _pregnancy(note: NoteRecord, age: Finding, cfg: StudyConfig) -> Finding:
@@ -230,7 +231,7 @@ def _decide(fields: dict[str, Finding]) -> Outcome:
     return Outcome.CANDIDATO
 
 
-def baseline(note: NoteRecord, cfg: StudyConfig = StudyConfig()) -> Outcome:
+def baseline(note: NoteRecord, cfg: StudyConfig | None = None) -> Outcome:
     """Screen on age, diabetes type and HbA1c alone.
 
     Parameters
@@ -250,6 +251,7 @@ def baseline(note: NoteRecord, cfg: StudyConfig = StudyConfig()) -> Outcome:
     >>> baseline(NoteRecord("", "", "", "", "", "")) == Outcome.REVISAR
     True
     """
+    cfg = cfg or default_config()
     diagnosis = _diagnosis(note, cfg)
     if diagnosis.quote and diagnosis.icd10 is None:
         return Outcome.NO_CANDIDATO
@@ -261,7 +263,7 @@ def baseline(note: NoteRecord, cfg: StudyConfig = StudyConfig()) -> Outcome:
     return Outcome.CANDIDATO
 
 
-def assess(note: NoteRecord, cfg: StudyConfig = StudyConfig()) -> PatientResult:
+def assess(note: NoteRecord, cfg: StudyConfig | None = None) -> PatientResult:
     """Assess all seven EST-01 criteria locally.
 
     Parameters
@@ -281,6 +283,7 @@ def assess(note: NoteRecord, cfg: StudyConfig = StudyConfig()) -> PatientResult:
     >>> assess(NoteRecord("", "", "", "", "", "")).outcome == Outcome.REVISAR
     True
     """
+    cfg = cfg or default_config()
     age = _age(note, cfg)
     fields = {
         "edad": age,
@@ -292,5 +295,10 @@ def assess(note: NoteRecord, cfg: StudyConfig = StudyConfig()) -> PatientResult:
         "otro_estudio": _trial(note, cfg),
     }
     return PatientResult(
-        note.nota_id, note.paciente_id, note.medico_id, _decide(fields), fields
+        note.nota_id,
+        note.paciente_id,
+        note.medico_id,
+        _decide(fields),
+        fields,
+        study_code=cfg.study_code,
     )

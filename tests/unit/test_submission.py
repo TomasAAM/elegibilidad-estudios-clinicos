@@ -5,7 +5,8 @@ import unittest
 from contextlib import redirect_stdout
 from dataclasses import replace
 
-from eligibility.models import Finding, NoteRecord, Status, StudyConfig
+from eligibility.config import load_config
+from eligibility.models import Finding, NoteRecord, Status
 from eligibility.rules import assess
 from scripts.demo import _main
 
@@ -21,7 +22,7 @@ class _SubmissionTests(unittest.TestCase):
             snapshot.findings["edad"] = Finding(Status.CUMPLE)
 
     def test_configurable_codes(self) -> None:
-        cfg = StudyConfig(male_sex_code="M", female_sex_code="F")
+        cfg = replace(load_config(), male_sex_code="M", female_sex_code="F")
         text = "Paciente mujer de 45 años. Test de embarazo negativo."
         for code, expected in (
             ("M", Status.NO_APLICA),

@@ -4,6 +4,7 @@ import re
 
 from .models import (
     ALL_CRITERIA,
+    STUDY_CODE_PATTERN,
     Finding,
     NoteRecord,
     Outcome,
@@ -74,16 +75,16 @@ def _evidence(note: NoteRecord, key: str, finding: Finding) -> dict[str, str | N
     return evidence
 
 
-def _notice(outcome: Outcome, fields: dict[str, Finding]) -> str:
+def _notice(code: str, outcome: Outcome, fields: dict[str, Finding]) -> str:
     if outcome == Outcome.CANDIDATO:
-        return "Potential EST-01 candidate. Confirm eligibility."
+        return f"Potential {code} candidate. Confirm eligibility."
     if outcome == Outcome.REVISAR:
         missing = [
             _NAMES[k] for k in ALL_CRITERIA if fields[k].status == Status.SIN_INFO
         ]
-        return "EST-01 review required. Verify " + ", ".join(missing) + "."
+        return f"{code} review required. Verify " + ", ".join(missing) + "."
     reasons = [_NAMES[k] for k in ALL_CRITERIA if _disqualifies(k, fields[k])]
-    return "EST-01 criteria not met. Check " + ", ".join(reasons) + "."
+    return f"{code} criteria not met. Check " + ", ".join(reasons) + "."
 
 
 def local_report(note: NoteRecord, result: PatientResult) -> dict[str, object]:
@@ -107,7 +108,9 @@ def local_report(note: NoteRecord, result: PatientResult) -> dict[str, object]:
     >>> report = local_report(note, result)  # doctest: +SKIP
     """
     if (
-        type(note.paciente_id) is not str
+        type(result.study_code) is not str
+        or not re.fullmatch(STUDY_CODE_PATTERN, result.study_code)
+        or type(note.paciente_id) is not str
         or not re.fullmatch(r"PAC-[0-9]{3}", note.paciente_id)
         or (note.nota_id, note.paciente_id, note.medico_id)
         != (result.nota_id, result.paciente_id, result.medico_id)
@@ -126,7 +129,7 @@ def local_report(note: NoteRecord, result: PatientResult) -> dict[str, object]:
         raise ValueError(_BLOCKED)
     evidence = {key: _evidence(note, key, fields[key]) for key in ALL_CRITERIA}
     return {
-        "notice": f"{note.paciente_id} — {_notice(result.outcome, fields)}",
+        "notice": f"{note.paciente_id} — {_notice(result.study_code, result.outcome, fields)}",
         "outcome": result.outcome.value,
         "findings": evidence,
     }

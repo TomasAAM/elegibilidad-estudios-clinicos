@@ -1,5 +1,6 @@
 """Demonstrate all three outcomes using synthetic notes only."""
 
+from eligibility.config import cli_config, default_config
 from eligibility.models import EXCLUSION_CRITERIA, NoteRecord, Status, StudyConfig
 from eligibility.privacy import local_report
 from eligibility.rules import assess
@@ -35,14 +36,14 @@ def _label(key: str, status: str) -> str:
     return "Pass" if present else "Failed"
 
 
-def _main() -> None:
-    cfg = StudyConfig()
-    print("EST-01 | Synthetic examples only")
+def _main(cfg: StudyConfig | None = None) -> None:
+    cfg = cfg or default_config()
+    print(f"{cfg.study_code} | Synthetic examples only")
     for index, suffix in enumerate(_CASES, start=1):
         note = NoteRecord(
             f"demo-{index}",
             f"PAC-{index:03d}",
-            "7",
+            cfg.medical_record_code,
             cfg.male_sex_code,
             "demo",
             _BASE + suffix,
@@ -56,4 +57,4 @@ def _main() -> None:
 
 
 if __name__ == "__main__":
-    _main()
+    _main(cli_config())

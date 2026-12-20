@@ -29,7 +29,13 @@ class _PrivacyTests(unittest.TestCase):
         }
         findings["hba1c"] = Finding(Status.CUMPLE, _QUOTE, value=_PRIVATE)
         self.result = PatientResult(
-            "internal", "PAC-001", "doctor", Outcome.REVISAR, findings, notice=_PRIVATE
+            "internal",
+            "PAC-001",
+            "doctor",
+            Outcome.REVISAR,
+            findings,
+            study_code="EST-01",
+            notice=_PRIVATE,
         )
 
     def test_local_projection(self) -> None:

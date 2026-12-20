@@ -1,0 +1,6 @@
+[biological_sex]
+male = "1"
+female = "2"
+
+[identifier_type]
+medical_record = "7"

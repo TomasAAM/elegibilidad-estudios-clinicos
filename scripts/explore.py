@@ -6,6 +6,7 @@ from collections import Counter
 from itertools import combinations
 from statistics import mean
 
+from eligibility.config import default_config
 from eligibility.ingestion import read_rows
 
 HEADINGS = ("antecedentes:", "exámenes recientes:", "función renal:", "medicamentos:")
@@ -64,6 +65,7 @@ def _compare(features: list[set], doctors: list[str]) -> None:
 
 
 def _main() -> None:
+    cfg = default_config()
     notes = read_rows("notas_clinicas.csv")
     labels = read_rows("etiquetas.csv")
     texts = [" ".join(row["texto"].casefold().split()) for row in notes]
@@ -98,9 +100,9 @@ def _main() -> None:
     applicable = [
         t
         for t, r in zip(texts, notes)
-        if r["sexo_biologico_codigo"] == "2"
+        if r["sexo_biologico_codigo"] == cfg.female_sex_code
         and (match := re.search(MARKERS["age"], t))
-        and int(match[1]) <= 50
+        and int(match[1]) <= cfg.pregnancy_max_age
     ]
     print(
         "Pregnancy mentions / applicable:",
