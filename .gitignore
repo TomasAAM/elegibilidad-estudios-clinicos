@@ -13,5 +13,4 @@ dist/
 data/raw/
 data/processed/
 /03_estudios_clinicos/
-/wiki/raw/*
-!/wiki/raw/.gitkeep
+/wiki/raw/

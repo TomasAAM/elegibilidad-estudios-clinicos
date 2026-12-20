@@ -39,3 +39,7 @@ Se mantuvo el alcance de EST-01 con umbrales configurables. Se incorporaron E11,
 ## [2026-12-19] refactor | Configuración del estudio en TOML
 
 Se separaron los umbrales del protocolo y los códigos de la Norma Técnica N.º 231. La demostración, la evaluación y la medición de rendimiento aceptan variantes mediante `--study`. Se verificaron 35 pruebas con los archivos locales. La configuración original mantuvo 30/30 decisiones y 210/210 estados de referencia.
+
+## [2026-12-19] chore | Remove unused directory placeholders
+
+Setup creates only the study input directory. Removed the empty wiki source marker and kept private paths ignored. All 35 tests passed without skips.

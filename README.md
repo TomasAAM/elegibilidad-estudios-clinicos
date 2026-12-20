@@ -47,7 +47,7 @@ El asistente usa únicamente la biblioteca estándar de Python. Black 26.3.1 se 
 uv sync --locked
 uv run --locked python --version
 uv run --locked black --check src scripts tests
-New-Item -ItemType Directory -Force data/raw, data/processed | Out-Null
+New-Item -ItemType Directory -Force data/raw | Out-Null
 ```
 
 La demostración y las pruebas unitarias funcionan sin los archivos del estudio. Para la evaluación completa, guarda copias locales de `notas_clinicas.csv`, `etiquetas.csv` y `ejemplos_aceptacion.json` en `data/raw/`. Conserva los originales sin cambios. Si prefieres leerlos desde otra carpeta, asigna su ruta absoluta a `$env:EST01_DATA_DIR`. Ningún programa guarda informes de pacientes en disco.
