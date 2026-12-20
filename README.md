@@ -69,6 +69,29 @@ uv run --locked python -m unittest discover -s tests/integration -v
 
 Las pruebas unitarias usan datos sintéticos. Las de integración se omiten cuando faltan los archivos locales que necesitan. El análisis exploratorio y la evaluación requieren ambos archivos CSV. La prueba de aceptación también requiere el archivo JSON.
 
+## Costo y rendimiento local
+
+**Costo por servicios externos durante la evaluación: $0 CLP.** El asistente no necesita API de pago, alojamiento en la nube ni una base de datos externa. La ejecución consume CPU, memoria y electricidad del equipo local. No se estimaron los costos de hardware, conectividad, mantenimiento ni revisión clínica.
+
+Para repetir la [medición](scripts/benchmark.py), configura la ruta de los datos como se indica en la instalación. Solo se necesita `notas_clinicas.csv`.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+uv run --locked python -m scripts.benchmark
+```
+
+En una ejecución local con Python 3.12.10, se procesaron las 60 notas una vez para preparar el entorno y luego se midieron 20 pasadas completas. Cada medición incluye la evaluación de los siete criterios y la validación del informe en memoria. Se excluyen el inicio de Python, la lectura del CSV y la impresión de resultados.
+
+| Indicador | Resultado observado |
+| --- | ---: |
+| Tiempo medio por nota | 0,513 ms |
+| Mediana por nota | 0,485 ms |
+| Percentil 95 por nota | 0,732 ms |
+| Tiempo medio por lote de 60 notas | 30,830 ms |
+| Rendimiento secuencial | 1.946 notas/s |
+
+El percentil 95 corresponde al valor en la posición 1.140 de los 1.200 tiempos ordenados de menor a mayor. Se repitieron las mismas 60 notas. El rendimiento depende del equipo, de su carga y de la longitud de los textos.
+
 ## Análisis exploratorio
 
 El análisis muestra únicamente resultados agregados. Examina el orden de las secciones, la frecuencia con que detecta expresiones clínicas y la concordancia entre el resultado de referencia y las etiquetas de cada criterio. Detectar una expresión por sí solo no demuestra que el asistente la haya interpretado correctamente.

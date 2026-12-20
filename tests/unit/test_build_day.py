@@ -4,10 +4,12 @@ import io
 import unittest
 from contextlib import redirect_stdout
 from dataclasses import replace
+from unittest.mock import patch
 
 from eligibility.models import NoteRecord, Outcome, Status, StudyConfig
 from eligibility.privacy import local_report
 from eligibility.rules import assess
+from scripts.benchmark import _measure
 from scripts.defense import _CASES, _main
 
 
@@ -103,3 +105,17 @@ class _BuildDayTests(unittest.TestCase):
             "Expected: no_candidato | Observed: no_candidato", output.getvalue()
         )
         self.assertIn("Expected: candidato | Observed:", output.getvalue())
+
+    def test_benchmark_excludes_warmup(self) -> None:
+        with patch(
+            "scripts.benchmark.perf_counter_ns",
+            side_effect=[0, 0, 1000000, 1000000, 4000000, 4000000],
+        ):
+            stats = _measure([_note("DM2")], rounds=2)
+        self.assertEqual(stats["mean ms/note"], 2)
+        self.assertEqual(stats["median ms/note"], 2)
+        self.assertEqual(stats["p95 ms/note"], 3)
+        self.assertEqual(stats["mean ms/batch"], 2)
+        self.assertEqual(stats["notes/second"], 500)
+        with self.assertRaises(ValueError):
+            _measure([])
