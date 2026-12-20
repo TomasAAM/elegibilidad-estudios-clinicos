@@ -23,6 +23,9 @@ EVIDENCE_PATTERNS = {
     "otro_estudio": (
         r"no participa actualmente en el estudio|no participa en otros estudios clínicos|"
         r"participa actualmente en el estudio|"
+        r"(?:finalizó|terminó) su participación en (?:otro|un) estudio(?: clínico)? "
+        r"hace (?:[0-9]{1,3}|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|"
+        r"diez|once|doce) mes(?:es)?|"
         rf"participó en un estudio que terminó en {_MONTH} de [0-9]{{4}}"
     ),
 }

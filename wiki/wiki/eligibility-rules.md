@@ -27,3 +27,9 @@ El asistente reconoce la edad sin mención del sexo y la HbA1c escrita con palab
 Las preguntas, los datos contradictorios sobre el uso actual de insulina y la negación de participación actual en un único estudio pueden dejar sin resolver el criterio correspondiente. El análisis del contexto se limita a expresiones reconocidas dentro de cada enunciado.
 
 Una mención de insulina que el sistema no logra interpretar impide concluir que la persona no la usa. Se omiten las referencias familiares y pasadas que el sistema reconoce. El uso activo confirmado sigue siendo motivo de exclusión. El informe omite las expresiones de insulina sin resolver. Si solo aparece el nombre del fármaco, sin la palabra «insulina», el tratamiento puede pasar inadvertido.
+
+## Diagnóstico y participación reciente
+
+La descripción completa de la diabetes tipo 2 y las formas `DM2`, `DM tipo 2` y `E11` pueden aportar la categoría CIE-10 E11 aunque el criterio de antigüedad quede pendiente o no se cumpla. Las negaciones y los antecedentes familiares reconocidos impiden atribuir ese diagnóstico al paciente.
+
+Una negación de participación actual es compatible con haber terminado otro estudio recientemente. La regla admite plazos en meses expresados con cifras o con palabras del uno al doce en las construcciones reconocidas. Usa como referencia la fecha del protocolo. Si el plazo coincide exactamente con el límite en meses, se solicita revisión por la precisión temporal disponible. Una participación confirmada dentro del plazo tiene prioridad sobre la negación actual.

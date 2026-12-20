@@ -34,6 +34,9 @@ _ALLOWED = {
     ),
     "otro_estudio": (
         r"no participa en otros estudios clínicos|participa actualmente en el estudio|"
+        r"(?:terminó|finalizó) su participación en (?:un|otro) estudio(?: clínico)? "
+        r"hace (?:un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|"
+        r"doce|[0-9]{1,3}) mes(?:es)?|"
         rf"participó en un estudio que terminó en {_MONTH} de [0-9]{{4}}"
     ),
 }

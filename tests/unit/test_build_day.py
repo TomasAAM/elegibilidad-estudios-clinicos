@@ -57,3 +57,30 @@ class _BuildDayTests(unittest.TestCase):
         fields["diagnostico"] = replace(fields["diagnostico"], icd10="unverified")
         with self.assertRaises(ValueError):
             local_report(note, replace(result, findings=fields))
+
+    def test_recent_trial_overrides_present_denial(self) -> None:
+        denial = "No participa en otros estudios clínicos."
+        recent = "Finalizó su participación en otro estudio hace dos meses."
+        for text in (denial + " " + recent, recent + " " + denial):
+            note = _note(text)
+            result = assess(note)
+            self.assertEqual(result.outcome, Outcome.NO_CANDIDATO)
+            finding = local_report(note, result)["findings"]["otro_estudio"]
+            self.assertEqual(finding["quote"], recent.rstrip("."))
+
+    def test_relative_trial_dates(self) -> None:
+        for elapsed, expected in (
+            ("un mes", Status.CUMPLE),
+            ("5 meses", Status.CUMPLE),
+            ("seis meses", Status.SIN_INFO),
+            ("7 meses", Status.NO_CUMPLE),
+            ("varios meses", Status.SIN_INFO),
+        ):
+            with self.subTest(elapsed=elapsed):
+                note = _note(
+                    "No participa en otros estudios clínicos. "
+                    "Terminó su participación en un estudio clínico hace " + elapsed
+                )
+                result = assess(note)
+                self.assertEqual(result.findings["otro_estudio"].status, expected)
+                local_report(note, result)

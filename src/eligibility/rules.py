@@ -23,6 +23,7 @@ _MONTHS = (
     "noviembre diciembre"
 ).split()
 _UNKNOWN = Finding(Status.SIN_INFO, None)
+_MONTH_COUNTS = "un dos tres cuatro cinco seis siete ocho nueve diez once doce".split()
 
 
 _FAMILY = re.compile(
@@ -49,6 +50,11 @@ def _matches(note: NoteRecord, key: str) -> list[str]:
     if key == "insulina":
         # Consume recognized spans first so their insulin token is counted only once.
         pattern += r"|(?P<unresolved>\binsulinas?\b)"
+    elif key == "otro_estudio":
+        pattern += (
+            r"|(?P<unresolved>\b(?:participación en|participó en) "
+            r"(?:otro|un) estudio\b)"
+        )
     for clause in re.split(
         r"[;\n!]|\.(?![0-9])|\bpero\b|,\s*(?=ahora\b|actualmente\b)",
         note.texto,
@@ -84,7 +90,9 @@ def _matches(note: NoteRecord, key: str) -> list[str]:
                 unresolved = True
                 continue
             matches.append(match[0])
-    if unresolved and not any(_active_insulin(q) for q in matches):
+    if unresolved and (
+        key == "otro_estudio" or not any(_active_insulin(q) for q in matches)
+    ):
         return []
     return matches
 
@@ -179,19 +187,33 @@ def _insulin(note: NoteRecord) -> Finding:
 
 
 def _trial(note: NoteRecord, cfg: StudyConfig) -> Finding:
-    quote = _match(note, "otro_estudio")
-    if not quote:
+    # A present-tense denial does not rule out participation during the lookback.
+    negative = None
+    uncertain = False
+    for quote in _matches(note, "otro_estudio"):
+        text = quote.casefold()
+        if text.startswith("no participa actualmente"):
+            uncertain = True
+            continue
+        if text.startswith("no "):
+            negative = quote
+            continue
+        if "actualmente" in text:
+            return _finding(quote, True)
+        if " hace " in text:
+            count = text.split()[-2]
+            months = int(count) if count.isdigit() else _MONTH_COUNTS.index(count) + 1
+        else:
+            months = _months_ago(quote, cfg.reference_date)
+        if months < 0 or months == cfg.other_study_months:
+            uncertain = True
+        elif months < cfg.other_study_months:
+            return _finding(quote, True)
+        else:
+            negative = quote
+    if uncertain or not negative:
         return _UNKNOWN
-    if quote.casefold().startswith("no participa actualmente"):
-        return _UNKNOWN
-    if quote.casefold().startswith("no "):
-        return _finding(quote, False)
-    if "actualmente" in quote.casefold():
-        return _finding(quote, True)
-    months = _months_ago(quote, cfg.reference_date)
-    if months < 0 or months == cfg.other_study_months:
-        return _finding(quote, None)
-    return _finding(quote, months < cfg.other_study_months)
+    return _finding(negative, False)
 
 
 def _disqualifies(key: str, finding: Finding) -> bool:
