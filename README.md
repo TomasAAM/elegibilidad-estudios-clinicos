@@ -4,6 +4,39 @@ El asistente analiza notas clínicas ficticias en español y aplica siete reglas
 
 [Wiki del proyecto](wiki/index.md) · [Arquitectura](wiki/wiki/architecture.md) · [Privacidad](wiki/wiki/privacy.md)
 
+## Decisiones de diseño y alcance
+
+- **Reglas locales.** Las notas comparten una estructura estable y los siete criterios están definidos de antemano. Las reglas permiten mostrar la evidencia literal y reproducir la decisión sin enviar información a servicios externos.
+- **Revisión médica.** El sistema distingue la ausencia de datos de un resultado negativo. Una exclusión confirmada tiene prioridad sobre la información pendiente. La lista de citas que pueden incluirse en el informe se controla por separado.
+- **Un protocolo configurable.** El alcance es EST-01. La clase [`StudyConfig`](src/eligibility/models.py) centraliza la fecha de referencia, los límites de edad y HbA1c, la antigüedad del diagnóstico, el umbral renal, los parámetros de embarazo y el plazo de participación en otros estudios.
+
+### Configuración del protocolo
+
+El archivo [EST-01.toml](config/studies/EST-01.toml) define los umbrales y la fecha de referencia. Los códigos de la Norma Técnica N.º 231 se guardan por separado en [standards.toml](config/standards.toml). El [lector](src/eligibility/config.py) usa `tomllib`, incluido en Python 3.12, y convierte la fecha TOML en una fecha de Python. No se necesitan bibliotecas adicionales.
+
+Para probar una variante después de la instalación, copia el archivo del estudio, usa un código distinto con el formato `EST-` seguido de dos a cuatro cifras y ajusta los límites. Conserva la fecha sin comillas. El siguiente ejemplo ejecuta la configuración original. Sustituye la ruta por la de tu copia para probar los cambios.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+uv run --locked python -m scripts.demo --study config/studies/EST-01.toml
+```
+
+También puedes usar `--study` con `scripts.evaluate` y `scripts.benchmark`. Sin esa opción se usa EST-01. La demostración de la defensa y la exploración se mantienen vinculadas a la configuración predeterminada. En Python, carga la configuración una vez y pásala a ambos métodos.
+
+```python
+from pathlib import Path
+from eligibility.config import load_config
+from eligibility.rules import assess, baseline
+
+cfg = load_config(Path("config/studies/EST-01.toml"))
+result = assess(note, cfg)
+comparison = baseline(note, cfg)
+```
+
+El ejemplo supone que ya se cargó una nota en `note`. Los avisos muestran el código del protocolo seleccionado. Los archivos con parámetros desconocidos, intervalos inválidos o diagnósticos distintos de E11 se rechazan. Los criterios y los permisos de divulgación siguen definidos en el código.
+
+**Límite de la comparación.** Las etiquetas suministradas corresponden a EST-01. Comparar otra configuración con ellas permite observar cambios, pero no valida la variante. Para incorporar otra enfermedad se necesitan criterios, extractores, controles de privacidad, avisos y pruebas con etiquetas propias.
+
 ## Instalación
 
 Instala [uv](https://docs.astral.sh/uv/getting-started/installation/) y ejecuta los siguientes comandos en PowerShell desde la raíz del repositorio. El proyecto se probó con uv 0.10.12 y usa Python 3.12.10. Mantén `.python-version`, `pyproject.toml` y `uv.lock` juntos en el control de versiones.

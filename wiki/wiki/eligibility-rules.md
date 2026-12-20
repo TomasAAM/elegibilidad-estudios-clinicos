@@ -1,6 +1,6 @@
 # Reglas de elegibilidad de EST-01
 
-La [configuración](../../src/eligibility/models.py) fija el 16 de diciembre de 2026 como fecha de referencia para que la evaluación sea reproducible. Las [reglas implementadas](../../src/eligibility/rules.py) corresponden al estudio ficticio EST-01.
+La [configuración](../../config/studies/EST-01.toml) fija el 16 de diciembre de 2026 como fecha de referencia para que la evaluación sea reproducible. Las [reglas implementadas](../../src/eligibility/rules.py) corresponden al estudio ficticio EST-01.
 
 | Criterio | Condición |
 | --- | --- |
@@ -12,7 +12,7 @@ La [configuración](../../src/eligibility/models.py) fija el 16 de diciembre de 
 | `insulina` | El uso actual de insulina es motivo de exclusión. |
 | `otro_estudio` | Se excluye a quienes participan en otro estudio o terminaron su participación en los últimos seis meses. |
 
-Los códigos de sexo biológico se configuran en `StudyConfig` según la Norma Técnica N.º 231 suministrada. Si la edad no exime de evaluar el embarazo y el código es desconocido, el criterio queda sin resolver.
+Los códigos de sexo biológico se leen de [standards.toml](../../config/standards.toml) según la Norma Técnica N.º 231 suministrada. Si la edad no exime de evaluar el embarazo y el código es desconocido, el criterio queda sin resolver.
 
 ## Orden de decisión
 

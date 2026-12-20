@@ -31,3 +31,11 @@ An unrecognized insulin mention alongside a denial now prevents clearance. The r
 ## [2026-12-19] docs | Documentación del proyecto en español
 
 Se tradujeron el README, el índice y las ocho páginas de la wiki. El [historial en español](historial.md) recoge las entradas anteriores sin modificar el registro original. Se conservaron los comandos, los identificadores y las rutas del proyecto.
+
+## [2026-12-19] feat | Preparación del Build Day y análisis por criterio
+
+Se mantuvo el alcance de EST-01 con umbrales configurables. Se incorporaron E11, abreviaturas, plazos relativos de participación, resultados por criterio y una medición local de rendimiento. Se reprodujo con datos sintéticos la falsa candidatura de la versión `18b1a8e` y se verificó la corrección. La demostración también explica una limitación vigente al interpretar la antigüedad en años escritos con palabras. Las 30 pruebas pasaron con los datos locales. Se conservaron 30/30 decisiones y 210/210 estados de referencia.
+
+## [2026-12-19] refactor | Configuración del estudio en TOML
+
+Se separaron los umbrales del protocolo y los códigos de la Norma Técnica N.º 231. La demostración, la evaluación y la medición de rendimiento aceptan variantes mediante `--study`. Se verificaron 35 pruebas con los archivos locales. La configuración original mantuvo 30/30 decisiones y 210/210 estados de referencia.

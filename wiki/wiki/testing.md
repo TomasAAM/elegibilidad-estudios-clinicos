@@ -10,3 +10,7 @@ Una prueba de integración omitida deja parte del proceso sin verificar. Revisa 
 Las [pruebas de robustez](../../tests/unit/test_robustness.py) cubren variantes de redacción, contexto, evidencia contradictoria, alteraciones de la decisión, cambios en la extracción y sensibilidad para detectar candidatos. También comprueban que una mención de insulina sin interpretar no permita aceptar una negación como concluyente.
 
 En diciembre de 2026, las dos pruebas de redacción conservaron a los diez candidatos de referencia. Consulta las limitaciones en los [resultados de desarrollo](../../README.md#pruebas-de-redacción-y-contexto).
+
+Las [pruebas de la defensa](../../tests/unit/test_build_day.py) comprueban la codificación CIE-10, la separación entre diagnóstico y antigüedad, el plazo de participación en otro estudio, el aislamiento de configuraciones y las métricas de rendimiento con un reloj simulado. La [demostración del Build Day](../../scripts/defense.py) compara la salida real con dos resultados esperados definidos para casos sintéticos. La [medición de rendimiento](../../scripts/benchmark.py) requiere las notas locales y solo imprime estadísticas agregadas.
+
+Las [pruebas de configuración](../../tests/unit/test_config.py) verifican la lectura de fechas y códigos, el efecto de una variante en ambos métodos, el código del aviso y el rechazo de parámetros incompatibles. Las etiquetas de EST-01 solo validan los valores de referencia del estudio original.
