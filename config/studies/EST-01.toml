@@ -1,0 +1,24 @@
+[study]
+code = "EST-01"
+reference_date = 2026-12-16
+
+[inclusion.age]
+minimum = 40
+maximum = 75
+
+[inclusion.hba1c]
+minimum = 7.5
+maximum = 10.0
+
+[inclusion.diagnosis]
+icd10 = "E11"
+minimum_years = 1
+
+[exclusion.renal]
+egfr_threshold = 30.0
+
+[exclusion.other_study]
+lookback_months = 6
+
+[exclusion.pregnancy]
+maximum_age = 50
