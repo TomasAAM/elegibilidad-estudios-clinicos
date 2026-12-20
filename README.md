@@ -105,6 +105,22 @@ El asistente acertó los 210 estados individuales de los criterios. En las 60 no
 
 Estos resultados corresponden al desarrollo del sistema. La muestra ficticia sigue una estructura muy uniforme y se utilizó durante la exploración. Las expresiones nuevas, los antecedentes históricos y las negaciones que no cubren las reglas pueden causar errores. No se realizó una validación externa.
 
+### Análisis de errores por criterio
+
+El [evaluador](scripts/evaluate.py) compara los cuatro estados posibles. Las dos últimas columnas describen las etiquetas de referencia y se incluyen en el total de 30 por fila.
+
+| Criterio | Aciertos | Errores | No aplica | Sin información |
+| --- | ---: | ---: | ---: | ---: |
+| Edad | 30/30 | 0 | 0 | 0 |
+| Diagnóstico y antigüedad | 30/30 | 0 | 0 | 1 |
+| HbA1c | 30/30 | 0 | 0 | 1 |
+| Embarazo | 30/30 | 0 | 22 | 1 |
+| Función renal | 30/30 | 0 | 0 | 1 |
+| Insulina | 30/30 | 0 | 0 | 1 |
+| Participación en otro estudio | 30/30 | 0 | 0 | 1 |
+
+La cobertura varía aunque todos los criterios tengan la misma exactitud. En embarazo, 22 casos no requerían evaluación y uno carecía de información. Solo siete permitían comprobar una interpretación positiva o negativa. Las etiquetas evalúan los estados de elegibilidad. La codificación E11 se verifica por separado con [pruebas sintéticas](tests/unit/test_build_day.py).
+
 ### Pruebas de redacción y contexto
 
 En dos experimentos locales se sustituyó una expresión a la vez en las 30 notas etiquetadas, sin cambiar las etiquetas de referencia. En el segundo experimento solo cambiaron las 29 notas que contenían un valor de HbA1c. No se guardaron las versiones modificadas.

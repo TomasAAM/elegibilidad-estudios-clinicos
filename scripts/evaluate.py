@@ -3,7 +3,13 @@
 from collections import Counter
 
 from eligibility.ingestion import read_rows
-from eligibility.models import ALL_CRITERIA, EXCLUSION_CRITERIA, NoteRecord, Outcome
+from eligibility.models import (
+    ALL_CRITERIA,
+    EXCLUSION_CRITERIA,
+    NoteRecord,
+    Outcome,
+    Status,
+)
 from eligibility.privacy import local_report
 from eligibility.rules import assess, baseline
 
@@ -47,6 +53,8 @@ def _main() -> None:
         raise ValueError("Invalid evaluation join.")
     matrices = {"Baseline": Counter(), "Assistant": Counter()}
     errors = Counter()
+    inapplicable = Counter()
+    missing = Counter()
     reasons = Counter()
     totals = Counter()
     for row in notes:
@@ -64,6 +72,8 @@ def _main() -> None:
         matrices["Baseline"][truth, simple] += 1
         matrices["Assistant"][truth, report["outcome"]] += 1
         for key in ALL_CRITERIA:
+            inapplicable[key] += gold[key] == Status.NO_APLICA.value
+            missing[key] += gold[key] == Status.SIN_INFO.value
             if gold[key] != result.findings[key].status.value:
                 errors[key] += 1
         if simple != gold["resultado"]:
@@ -80,7 +90,10 @@ def _main() -> None:
         print("Actual and predicted counts:", dict(matrix))
     count = len(labels) * len(ALL_CRITERIA)
     print("Criterion accuracy:", _rate(count - errors.total(), count))
-    print("Criterion errors:", dict(errors))
+    print("Criterion | Correct/total | Errors | Reference N/A | Reference unknown")
+    for key in ALL_CRITERIA:
+        score = _rate(len(labels) - errors[key], len(labels))
+        print(key, score, errors[key], inapplicable[key], missing[key], sep=" | ")
     print("Baseline error factors:", dict(reasons))
 
 
